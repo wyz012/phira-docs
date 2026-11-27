@@ -1,6 +1,6 @@
 # 读取 JSON 对象
 
-PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。键总是字符串；子对象仍是 `JsonObject`，数组则是 `object[]`。旧草稿里的 `Dictionary<object>` 仍可作为 `JsonObject` 的类型别名。调用前必须在活动源码头声明 `#request Permission.File`，并由玩家批准当前谱面版本。内联字符串和从文件读取的文本使用相同的权限检查。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
+PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。**每次下标访问也返回一个 `JsonObject` 节点**，无论节点装的是对象、数组、字符串、数字、布尔值还是空值。可以先连续取下标，再由接收变量、参数或返回值的类型决定如何转换。旧草稿里的 `Dictionary<object>` 仍可作为 `JsonObject` 的类型别名。调用前必须在活动源码头声明 `#request Permission.File`，并由玩家批准当前谱面版本。内联字符串和从文件读取的文本使用相同的权限检查。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
 
 假设谱面内的 `story/intro.json` 内容如下：
 
@@ -28,21 +28,21 @@ plugin Story {
 
 | 写法 | 结果 |
 | --- | --- |
-| `intro["title"]` | 取得原始类型的值。键按大小写精确匹配。 |
+| `intro["title"]` | 取得字符串节点。赋给 `string title` 时才提取其中的字符串。键按大小写精确匹配。 |
 | `intro.ContainsKey("credit")` | 示例中为 `true`，即使该键的值是 `null`。 |
 | `intro.Count` | 当前对象的直接成员数，示例中为 3。 |
 | `intro.Keys` | 只读的 `string[]`，按 UTF-8 字节升序排列，示例中为 `["chapters","credit","title"]`。 |
 
-缺键或数组索引越界会报告运行错误。对于可选字段，先调用 `ContainsKey`；`??` 可处理已经存在且为 `null` 的值。数组索引从 0 开始。名为 `"Count"`、`"Keys"` 或含句点的键也照常使用方括号读取。
+对象用字符串键，数组用整数下标。缺键、索引越界或对标量继续取下标会报告运行错误。对于可选字段，先调用 `ContainsKey`；`== null`、`!= null` 和 `??` 可直接处理显式空节点。数组索引从 0 开始。名为 `"Count"`、`"Keys"` 或含句点的键也照常使用方括号读取。
 
-| JSON 值 | PCS 读取类型 |
+| 节点内容 | 可提取的 PCS 类型 |
 | --- | --- |
 | 对象、数组 | `JsonObject`、`object[]` |
 | 字符串、布尔值、空值 | `string`、`bool`、`null` |
 | 无小数点和指数的数 | 有符号 64 位 `int`，越界报错 |
 | 带小数点或指数的数 | 有限 `double`，按双精度舍入，溢出报错 |
 
-对象和数组都是深只读快照，包括通过别名取到的子对象。可以先把字段赋给 `object` 或 `var`，也可以直接赋给相容的具体类型。把 JSON 字符串 `"3"` 赋给 `int` 会产生类型错误。
+对象和数组都是深只读快照，包括通过别名取到的子对象。赋给 `JsonObject`、`object` 或 `var` 会保留节点。赋给具体类型、作为具有具体类型的实参或从有返回类型的方法返回时会检查转换。把 JSON 字符串 `"3"` 赋给 `int` 会产生类型错误。
 
 ## 输入错误与边界
 
@@ -51,3 +51,5 @@ plugin Story {
 每次解析最多接受 1 MiB 的 UTF-8 输入、32 层容器、16,384 个值。根对象计作第一层和第一个值；键名不占值数。`Json.Parse` 和 `File.ReadText` 都检查文件权限。未授权时先报告权限错误，正文不会进入 JSON 解析器。[谱面文件权限](files.md)
 
 该接口属于 PCS V4 新增功能。先前发布的文件权限版 Windows 便携包早于此接口。
+
+例如，`int name = intro["chapters"][0]["name"];` 读取到了字符串「序章」。Phira-Pro 的转换诊断应给出当前脚本方法或源码位置、JSON 路径 `$.chapters[0].name`、期望类型 `int` 和实际类型 `string`。缺键和越界分别报告查找失败的位置。

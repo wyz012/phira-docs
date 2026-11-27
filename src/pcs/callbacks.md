@@ -1,5 +1,7 @@
 # 回调与自动补全
 
+要区分按钮按下、抬起、点按与拖动，可用独立的 `Button X { override OnPress {} }` 声明。[按钮、触点和限轴拖动](touch.md)
+
 在 V4 编辑器的类型体内输入 `On`，按 **Ctrl+空格** 可手动打开列表。选中后按 Enter 或 Tab，编辑器插入参数和函数体。已经输入 `void`、`async Task` 或 `override JudgeDecision` 时，候选会保留已写的部分。
 
 | 回调 | 类型 | 参数 | 支持的形式 |
