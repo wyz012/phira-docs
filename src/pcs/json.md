@@ -21,7 +21,7 @@ plugin Story {
 }
 ```
 
-若数据已经在脚本里，可直接写 `Dictionary<object> options = Json.Parse("{\"enabled\":true}");`。传入路径字符串时，解析器会把路径当作 JSON 文本处理。
+若数据已经在脚本里，可直接写 `Dictionary<object> options = Json.Parse("{{\"enabled\":true}}");`。PCS 字符串字面量中用双花括号表示一个花括号；从文件读出的 JSON 原文无需转义。传入路径字符串时，解析器会把路径当作 JSON 文本处理。
 
 ## 读取字段
 
