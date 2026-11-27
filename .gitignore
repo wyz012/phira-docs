@@ -1,4 +1,5 @@
 book
+.wrangler/
 
 # gettext
 *.pot

@@ -2,7 +2,7 @@
 authors = ["TeamFlos"]
 language = "zh-CN"
 src = "src"
-title = "Phira Documents"
+title = "PhiEditor · Phira 文档"
 
 [build]
 extra-watch-dirs = ["po"]
@@ -13,3 +13,4 @@ level = 1         # the depth to start folding
 
 [preprocessor.gettext]
 after = ["links"]
+optional = true

@@ -1,6 +1,8 @@
-# Phira-docs 说明
+# PhiEditor 与 Phira 文档
 
-这里是 Phira 相关的文档说明, 可前往 [GitHub](https://github.com/TeamFlos/phira-docs) 提出问题或者贡献文档, 其他语言请通过修改 url 来访问, 如 [`/en/`](./en/)
+第一次为谱面编写脚本，可以从[第一个 PCS 回调](pcs/index.md)开始。要上传谱面、同步版本或邀请他人一起制谱，请看[编辑器工作流](editor/workflow.md)。
+
+本站在 TeamFlos 的 [Phira-Docs](https://github.com/TeamFlos/phira-docs) 上增补了 PCS 和 PhiEditor 章节，并调整了首页及目录。原文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。Phira 原版文档也提供[英文版](https://teamflos.github.io/phira-docs/en/)。
 
 如果希望提供翻译, 请参考
 
