@@ -1,0 +1,52 @@
+# 读取 JSON 对象
+
+PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `Dictionary<object>`。键总是字符串，值可以有不同类型。解析一段已有的文本不需要文件权限。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
+
+假设谱面内的 `story/intro.json` 内容如下：
+
+```json
+{"title":"开场","chapters":[{"name":"序章"}],"credit":null}
+```
+
+```pcs
+#request Permission.File
+plugin Story {
+    void OnStart(RunEvent e) {
+        Dictionary<object> intro = Json.Parse(File.ReadText("story/intro.json"));
+        string title = intro["title"];
+        string chapter = intro["chapters"][0]["name"];
+        Log.Info(title);
+        Log.Info(chapter);
+    }
+}
+```
+
+若数据已经在脚本里，可直接写 `Dictionary<object> options = Json.Parse("{\"enabled\":true}");`。传入路径字符串时，解析器会把路径当作 JSON 文本处理。
+
+## 读取字段
+
+| 写法 | 结果 |
+| --- | --- |
+| `intro["title"]` | 取得原始类型的值。键按大小写精确匹配。 |
+| `intro.ContainsKey("credit")` | 示例中为 `true`，即使该键的值是 `null`。 |
+| `intro.Count` | 当前对象的直接成员数，示例中为 3。 |
+| `intro.Keys` | 只读的 `string[]`，按 UTF-8 字节升序排列，示例中为 `["chapters","credit","title"]`。 |
+
+缺键或数组索引越界会报告运行错误。对于可选字段，先调用 `ContainsKey`；`??` 可处理已经存在且为 `null` 的值。数组索引从 0 开始。名为 `"Count"`、`"Keys"` 或含句点的键也照常使用方括号读取。
+
+| JSON 值 | PCS 读取类型 |
+| --- | --- |
+| 对象、数组 | `Dictionary<object>`、`object[]` |
+| 字符串、布尔值、空值 | `string`、`bool`、`null` |
+| 无小数点和指数的数 | 有符号 64 位 `int`，越界报错 |
+| 带小数点或指数的数 | 有限 `double`，按双精度舍入，溢出报错 |
+
+对象和数组都是深只读快照，包括通过别名取到的子对象。可以先把字段赋给 `object` 或 `var`，也可以直接赋给相容的具体类型。把 JSON 字符串 `"3"` 赋给 `int` 会产生类型错误。
+
+## 输入错误与边界
+
+根值必须是对象，空对象 `{}` 合法。解析消耗完整输入，接受 JSON 空白，拒绝尾随正文、尾逗号、注释和重复键。键在 JSON 转义解码后比较，例如 `"a"` 和 `"\u0061"` 是同一个键。遇到错误，整次调用失败。JSON 文本语法依据 [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)。
+
+每次解析最多接受 1 MiB 的 UTF-8 输入、32 层容器、16,384 个值。根对象计作第一层和第一个值；键名不占值数。文件权限仍由 `File.ReadText` 单独检查。[谱面文件权限](files.md)
+
+该接口属于 PCS V4 新增功能。先前发布的文件权限版 Windows 便携包早于此接口。
