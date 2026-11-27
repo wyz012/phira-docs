@@ -8,7 +8,9 @@
   - [回调与自动补全](pcs/callbacks.md)
   - [谱面文件权限](pcs/files.md)
   - [读取 JSON 对象](pcs/json.md)
-- [PhiEditor 制谱工作流](editor/workflow.md)
+  - [编辑暂停菜单](pcs/pause-menu.md)
+- [Pezeditor 制谱工作流](editor/workflow.md)
+  - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 
 - [资源包](respack/index.md)
 

@@ -2,7 +2,7 @@
 authors = ["TeamFlos"]
 language = "zh-CN"
 src = "src"
-title = "PhiEditor · Phira 文档"
+title = "Pezeditor · Phira 文档"
 
 [build]
 extra-watch-dirs = ["po"]

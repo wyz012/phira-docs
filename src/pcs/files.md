@@ -26,4 +26,4 @@ plugin Reader {
 
 单次读写上限为 1 MiB，每次列目录最多返回 4096 项。要浏览子目录，请把子目录的相对路径传给 `File.List`。
 
-如果文件保存的是 JSON 对象，可以用 `Json.Parse(File.ReadText(path))` 读取字段和嵌套数组。[读取 JSON 对象](json.md)
+如果文件保存的是 JSON 对象，可以用 `Json.Parse(File.ReadText(path))` 读取字段和嵌套数组。即使传入脚本内已有的字符串，`Json.Parse` 也需要当前谱面的文件权限。[读取 JSON 对象](json.md)
