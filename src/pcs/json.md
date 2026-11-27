@@ -1,6 +1,6 @@
 # 读取 JSON 对象
 
-PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `Dictionary<object>`。键总是字符串，值可以有不同类型。调用前必须在活动源码头声明 `#request Permission.File`，并由玩家批准当前谱面版本。内联字符串和从文件读取的文本使用相同的权限检查。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
+PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。键总是字符串；子对象仍是 `JsonObject`，数组则是 `object[]`。旧草稿里的 `Dictionary<object>` 仍可作为 `JsonObject` 的类型别名。调用前必须在活动源码头声明 `#request Permission.File`，并由玩家批准当前谱面版本。内联字符串和从文件读取的文本使用相同的权限检查。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
 
 假设谱面内的 `story/intro.json` 内容如下：
 
@@ -12,16 +12,17 @@ PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 
 #request Permission.File
 plugin Story {
     void OnStart(RunEvent e) {
-        Dictionary<object> intro = Json.Parse(File.ReadText("story/intro.json"));
+        JsonObject intro = Json.Parse(File.ReadText("story/intro.json"));
         string title = intro["title"];
-        string chapter = intro["chapters"][0]["name"];
+        JsonObject firstChapter = intro["chapters"][0];
+        string chapter = firstChapter["name"];
         Log.Info(title);
         Log.Info(chapter);
     }
 }
 ```
 
-若数据已经在脚本里，可直接写 `Dictionary<object> options = Json.Parse("{{\"enabled\":true}}");`。PCS 字符串字面量中用双花括号表示一个花括号；从文件读出的 JSON 原文无需转义。传入路径字符串时，解析器会把路径当作 JSON 文本处理。
+若数据已经在脚本里，可直接写 `JsonObject options = Json.Parse("{{\"enabled\":true}}");`。PCS 字符串字面量中用双花括号表示一个花括号；从文件读出的 JSON 原文无需转义。传入路径字符串时，解析器会把路径当作 JSON 文本处理。
 
 ## 读取字段
 
@@ -36,7 +37,7 @@ plugin Story {
 
 | JSON 值 | PCS 读取类型 |
 | --- | --- |
-| 对象、数组 | `Dictionary<object>`、`object[]` |
+| 对象、数组 | `JsonObject`、`object[]` |
 | 字符串、布尔值、空值 | `string`、`bool`、`null` |
 | 无小数点和指数的数 | 有符号 64 位 `int`，越界报错 |
 | 带小数点或指数的数 | 有限 `double`，按双精度舍入，溢出报错 |
