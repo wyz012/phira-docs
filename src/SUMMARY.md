@@ -4,6 +4,7 @@
 
 - [PCS V4 脚本入门](pcs/index.md)
   - [语法与消歧](pcs/language.md)
+  - [条件编译、加载顺序与覆写](pcs/preprocessing.md)
   - [回调与自动补全](pcs/callbacks.md)
   - [谱面文件权限](pcs/files.md)
 - [PhiEditor 制谱工作流](editor/workflow.md)
