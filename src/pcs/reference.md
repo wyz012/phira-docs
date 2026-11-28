@@ -113,4 +113,4 @@ plugin Scan {
 - [完整回调签名与补全](callbacks.md) · [触点候选、判定覆写、立即结算与消费](judgement.md)
 - [按钮、当前触点与限轴拖动](touch.md) · [暂停菜单配置](pause-menu.md)
 - [文件权限与读写](files.md) · [JSON 解析、下标、空值与转换](json.md)
-- [宿主对象、时钟、控件、计分和资源](host.md) · [V1 完整语法与对象 API](legacy.md)
+- [宿主对象、时钟、控件、计分和资源](host.md) · [V4 成员与方法签名索引](members.md) · [V1 完整语法与对象 API](legacy.md)

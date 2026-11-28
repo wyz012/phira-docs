@@ -1,0 +1,322 @@
+# V4 成员与方法签名索引
+
+在编辑器中输入对象名和点号，例如 `ctx.Note.`。此页列出这版 Pezeditor 补全器为内置对象提供的成员和重载。表中 `(只读)`、`(无触点时为 null)` 是编辑器提示。判断调用的时机、权限与宿主支持范围，请对照[宿主接口](host.md)、[触点判定](judgement.md)和[回调表](callbacks.md)。
+
+以 `JudgeContext` 为例，`ctx.ResolveNow(result)` 返回可从 `OnJudge` 传出的决策；`ctx.Note.ResolveNow(result)` 返回 `void`。对 `ctx.Point.Position` 取坐标前要先检查 `ctx.Point != null`。
+
+## 谱面与判定
+
+### `Main`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `GetBlock` | `Block GetBlock(string id)` |
+| `GetElement` | `Element GetElement(string id)` |
+| `GetLine` | `Line GetLine(int index)` |
+| `GetNotes` | `Note[] GetNotes()` |
+| `ReplaceBlock` | `void ReplaceBlock(Block target, Block replacement)` |
+
+### `Line`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `FragmentShader` | `string FragmentShader` |
+| `GetNotes` | `Note[] GetNotes()` |
+| `SetShaderUniform` | `void SetShaderUniform(string name, double value)` |
+| 同名重载 | `void SetShaderUniform(string name, Vec2 value)` |
+| 同名重载 | `void SetShaderUniform(string name, double[] rgba)` |
+
+### `Note`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `EndTime` | `double EndTime (只读)` |
+| `FragmentShader` | `string FragmentShader` |
+| `Height` | `double Height` |
+| `HookJudged` | `bool HookJudged(string handler)` |
+| `OffsetTime` | `double OffsetTime` |
+| `OffsetX` | `double OffsetX` |
+| `OffsetY` | `double OffsetY` |
+| `Parent` | `Line Parent (只读)` |
+| `Pos` | `Vec2 Pos` |
+| `Resolve` | `void Resolve(JudgeResult result)` |
+| `ResolveNow` | `void ResolveNow(JudgeResult result)` |
+| `SetShaderUniform` | `void SetShaderUniform(string name, double value)` |
+| 同名重载 | `void SetShaderUniform(string name, Vec2 value)` |
+| 同名重载 | `void SetShaderUniform(string name, double[] rgba)` |
+| `SourceIndex` | `int SourceIndex (只读)` |
+| `SourceLine` | `int SourceLine (只读)` |
+| `Time` | `double Time (只读)` |
+| `Width` | `double Width` |
+| `pos` | `Vec2 pos` |
+
+### `Block`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `GetLines` | `Line[] GetLines()` |
+| `GetNoises` | `NoiseArea[] GetNoises()` |
+| `GetNotes` | `Note[] GetNotes()` |
+
+### `Element`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `GetBlock` | `Block GetBlock(string name)` |
+
+### `JudgeContext`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Consume` | `void Consume()` |
+| `Note` | `Note Note (只读)` |
+| `Point` | `JudgePoint Point (无触点时为 null)` |
+| `Reject` | `JudgeDecision Reject()` |
+| `Resolve` | `JudgeDecision Resolve(JudgeResult result)` |
+| `ResolveNow` | `JudgeDecision ResolveNow(JudgeResult result)` |
+
+### `JudgePoint`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Position` | `Vec2 Position (只读)` |
+
+### `JudgeResult`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Bad` | `JudgeResult Bad` |
+| `Good` | `JudgeResult Good` |
+| `Miss` | `JudgeResult Miss` |
+| `Perfect` | `JudgeResult Perfect` |
+| `PerfectPlus` | `JudgeResult PerfectPlus` |
+| `RestrictPerfect` | `JudgeResult RestrictPerfect` |
+
+### `JudgedEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `AccuracyEligible` | `bool AccuracyEligible (只读)` |
+| `Note` | `JudgedNoteSnapshot Note (只读)` |
+| `Offset` | `double Offset (只读)` |
+| `Result` | `JudgeResult Result (只读)` |
+| `Time` | `ChartTime Time (只读)` |
+
+### `JudgedNoteSnapshot`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `SourceIndex` | `int SourceIndex (只读)` |
+| `SourceLine` | `int SourceLine (只读)` |
+| `Time` | `double Time (只读)` |
+
+## 时间、播放与统计
+
+### `Time`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `BaseBeat` | `double BaseBeat` |
+| `BaseSeconds` | `double BaseSeconds` |
+| `Now` | `ChartTime Now (只读)` |
+| `Seconds` | `double Seconds` |
+| `Sleep` | `Task Sleep(double seconds)` |
+
+### `ChartTime`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Seconds` | `double Seconds (只读)` |
+
+### `Playback`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Pause` | `void Pause()` |
+| `Resume` | `void Resume()` |
+| `SeekBeat` | `void SeekBeat(double beat)` |
+| `SeekSeconds` | `void SeekSeconds(double seconds)` |
+
+### `Auto`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Off` | `void Off()` |
+| `On` | `void On()` |
+
+### `Stats`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Accuracy` | `double Accuracy` |
+| `Combo` | `int Combo` |
+| `Score` | `int Score` |
+
+### `StatsChangedEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `After` | `StatsSnapshot After (只读)` |
+| `Before` | `StatsSnapshot Before (只读)` |
+| `Reason` | `string Reason (只读)` |
+| `Time` | `ChartTime Time (只读)` |
+
+### `StatsSnapshot`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Accuracy` | `double Accuracy (只读)` |
+| `Combo` | `int Combo (只读)` |
+| `Score` | `int Score (只读)` |
+
+### `RunEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Time` | `ChartTime Time (只读)` |
+
+### `FrameEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Time` | `ChartTime Time (只读)` |
+
+### `TimerEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Time` | `ChartTime Time (只读)` |
+
+### `Log`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Info` | `void Info(string message)` |
+
+## 控件与触点
+
+### `UI`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Get` | `UIControl Get(string id)` |
+
+### `UIControl`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `DragAxis` | `DragAxis DragAxis` |
+| `Enabled` | `bool Enabled` |
+| `Opacity` | `double Opacity` |
+| `Parent` | `UIControl Parent (只读)` |
+| `Position` | `Vec2 Position` |
+| `Rotation` | `double Rotation` |
+| `Size` | `Vec2 Size` |
+| `Text` | `string Text` |
+| `Visible` | `bool Visible` |
+
+### `Window`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Enabled` | `bool Enabled` |
+| `Opacity` | `double Opacity` |
+| `Parent` | `Window Parent (只读)` |
+| `Position` | `Vec2 Position` |
+| `Rotation` | `double Rotation` |
+| `Size` | `Vec2 Size` |
+| `Text` | `string Text` |
+| `Visible` | `bool Visible` |
+
+### `Input`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Touches` | `Touch[] Touches (只读)` |
+
+### `Touch`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Delta` | `Vec2 Delta (只读)` |
+| `Id` | `int Id (只读)` |
+| `Phase` | `TouchPhase Phase (只读)` |
+| `Position` | `Vec2 Position (只读)` |
+
+### `TouchEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Target` | `UIControl Target (只读)` |
+| `Time` | `ChartTime Time (只读)` |
+| `Touch` | `Touch Touch (只读)` |
+
+### `ClickEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Target` | `UIControl Target (只读)` |
+| `Time` | `ChartTime Time (只读)` |
+
+### `ChangeEvent<string>`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Target` | `UIControl Target (只读)` |
+| `Time` | `ChartTime Time (只读)` |
+| `Value` | `string Value (只读)` |
+
+### `TouchPhase`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Cancelled` | `TouchPhase Cancelled` |
+| `Ended` | `TouchPhase Ended` |
+| `Moved` | `TouchPhase Moved` |
+| `Started` | `TouchPhase Started` |
+| `Stationary` | `TouchPhase Stationary` |
+
+### `DragAxis`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Both` | `DragAxis Both` |
+| `None` | `DragAxis None` |
+| `X` | `DragAxis X` |
+| `Y` | `DragAxis Y` |
+
+### `Vec2`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `X` | `double X` |
+| `Y` | `double Y` |
+
+## 文件与 JSON
+
+### `File`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Exists` | `bool Exists(string path)` |
+| `List` | `string[] List(string path)` |
+| `ReadBase64` | `string ReadBase64(string path)` |
+| `ReadText` | `string ReadText(string path)` |
+| `WriteBase64` | `void WriteBase64(string path, string base64)` |
+| `WriteText` | `void WriteText(string path, string text)` |
+
+### `Json`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Parse` | `JsonObject Parse(string text)` |
+
+### `JsonObject`
+
+旧类型名 `Dictionary<object>` 使用同一组成员。用字符串键或数组下标访问一个节点时返回 `JsonObject`，转换与报错规则见 [JSON 节点](json.md)。
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `ContainsKey` | `bool ContainsKey(string key)` |
+| `Count` | `int Count` |
+| `Keys` | `string[] Keys` |

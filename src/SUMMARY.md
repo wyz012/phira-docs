@@ -8,6 +8,7 @@
   - [Note 音符筛选与绑定](pcs/note-selection.md)
   - [触点判定、结果覆写与消费](pcs/judgement.md)
   - [V4 宿主接口](pcs/host.md)
+  - [V4 成员与方法签名](pcs/members.md)
   - [条件编译、加载顺序与覆写](pcs/preprocessing.md)
   - [回调与自动补全](pcs/callbacks.md)
   - [谱面文件权限](pcs/files.md)

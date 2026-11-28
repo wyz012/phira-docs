@@ -41,7 +41,7 @@ plugin MenuStatus {
 }
 ```
 
-在类型体内输入 `InP` 可以补全逐帧通知。编辑 `OnJudge(JudgeContext ctx)` 时，输入 `ctx.` 可查看 `Point`、`Note`、`Consume()`、`Reject()` 和 `Resolve(result)`。先判断 `ctx.Point != null` 再读取 `ctx.Point.Position`。这些候选描述 PCS 接口；原生判定覆写的接入情况取决于游戏版本。
+在类型体内输入 `InP` 可以补全逐帧通知。编辑 `OnJudge(JudgeContext ctx)` 时，输入 `ctx.` 可查看 `Point`、`Note`、`Consume()`、`Reject()`、`Resolve(result)` 和 `ResolveNow(result)`。先判断 `ctx.Point != null` 再读取 `ctx.Point.Position`。[成员与方法签名索引](members.md)
 
 Pezeditor 的「流程图」读取当前源码。语法错误会在代码页标红，点击「定位到出错处」可跳到对应行、列。改动已配置的字段名时，解析提示会列出旧声明、输入 ID、实例值和参数轨道的引用数量。选择「关联改名后的输入」后保存，即可沿用这些值和轨道。未被使用的示例类可以直接换成自己的类名；已有实例或控件回调的类改名时，选择「关联改名后的类」即可保留原配置。
 
