@@ -34,7 +34,7 @@ Button X {
 
 ```pcs
 plugin Fingers {
-    void OnStart(RunEvent e) {
+    void OnScriptRunStart(RunEvent e) {
         foreach (var finger in Input.Touches) {
             Vec2 pos = finger.Position;
         }

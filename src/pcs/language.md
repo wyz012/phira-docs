@@ -1,11 +1,13 @@
 # PCS V4 语法与消歧
 
+查字段与函数声明、控制流、运算符优先级、泛型、匿名函数、正则和对象初始化，见 [V4 完整语法参考](reference.md)。要挑选要判定的音符，见 [Note 筛选与绑定](note-selection.md)。
+
 用 `plugin`、`line`、`note`、`noise` 或 `block` 声明类型。类型内放字段和方法，方法内可以使用条件分支、循环和返回语句。
 
 ```pcs
 plugin Counter {
     int count = 0;
-    void OnStart(RunEvent e) {
+    void OnScriptRunStart(RunEvent e) {
         foreach (n in Main.GetNotes()) {
             count = count + 1;
         }

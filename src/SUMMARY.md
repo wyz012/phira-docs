@@ -4,12 +4,17 @@
 
 - [PCS V4 脚本入门](pcs/index.md)
   - [语法与消歧](pcs/language.md)
+  - [V4 完整语法参考](pcs/reference.md)
+  - [Note 音符筛选与绑定](pcs/note-selection.md)
+  - [触点判定、结果覆写与消费](pcs/judgement.md)
+  - [V4 宿主接口](pcs/host.md)
   - [条件编译、加载顺序与覆写](pcs/preprocessing.md)
   - [回调与自动补全](pcs/callbacks.md)
   - [谱面文件权限](pcs/files.md)
   - [读取 JSON 对象](pcs/json.md)
   - [编辑暂停菜单](pcs/pause-menu.md)
   - [按钮、触点和限轴拖动](pcs/touch.md)
+  - [V1 语言与 Query 参考](pcs/legacy.md)
 - [Pezeditor 制谱工作流](editor/workflow.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 

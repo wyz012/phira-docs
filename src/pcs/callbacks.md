@@ -9,7 +9,7 @@
 | OnChartLoad | 全部五类 | RunEvent | void |
 | OnPauseMenuEnter、OnPauseMenuExit | 全部五类 | RunEvent | void |
 | InPauseMenu | 全部五类 | FrameEvent | void |
-| OnStart | 全部五类 | RunEvent | void、async Task、override EventFlow |
+| OnScriptRunStart | 全部五类 | RunEvent | void、async Task、override EventFlow |
 | OnStop | 全部五类 | RunEvent | void、override EventFlow |
 | OnAttach、OnDetach | 全部五类 | BindingEvent | void、override EventFlow |
 | OnActivate、OnDeactivate | 全部五类 | ActivationEvent | void、override EventFlow |
@@ -22,11 +22,15 @@
 
 ### 加载谱面与暂停菜单
 
-在支持这四项通知的 Phira-Pro 构建中，将插件添加为启动实例后，`OnChartLoad` 在新谱面会话成功进入时执行一次，先于 `OnStart`。重开和跳转沿用当前谱面会话。
+`OnChartLoad` 在新谱面会话成功进入时执行一次，适合只为这份谱面做一次的初始化。`OnScriptRunStart` 在脚本实例开始一轮运行时执行，首次进入时排在 `OnChartLoad` 之后。重开和跳转会开启新一轮脚本运行，后绑定的音符行为在就绪时运行自己的 `OnScriptRunStart`。
+
+当前 Phira-Pro 向已启动的插件和已绑定的音符行为派发 `OnScriptRunStart`。插件还可用 `override EventFlow` 延续或停止插件的启动处理链。
+
+旧名 `OnStart` 仍会触发同一个回调。迁移覆写时，把声明和 `return base.OnStart(e);` 一起改成 `OnScriptRunStart`。同一类型只需使用一个名字。
 
 玩家打开暂停菜单时触发一次 `OnPauseMenuEnter`。菜单显示期间，每个界面渲染帧触发一次 `InPauseMenu`，`e.Time.Seconds` 保持暂停时的谱面时间。继续、重开或返回会让原实例收到一次 `OnPauseMenuExit`。只调用 `Playback.Pause()` 不会打开玩家菜单。这四个通知都写作同步 `void` 方法。普通脚本任务在玩家暂停时仍然挂起。
 
-需要跳转谱面时间时，在 `OnStart` 或普通玩法回调中调用 `Playback.SeekSeconds`、`Playback.SeekBeat`。在上述四个生命周期通知里直接调用会触发脚本错误。暂停通知出错时，原生菜单仍可操作。
+需要跳转谱面时间时，在 `OnScriptRunStart` 或普通玩法回调中调用 `Playback.SeekSeconds`、`Playback.SeekBeat`。在上述四个生命周期通知里直接调用会触发脚本错误。暂停通知出错时，原生菜单仍可操作。
 
 ```pcs
 plugin MenuStatus {
@@ -49,7 +53,7 @@ note DefaultJudge {
 }
 ```
 
-`OnJudge` 参与判定决策，上面的实现将原始上下文交回基础判定。`OnJudged` 接收判定完成后的通知。两者的用途、参数和返回类型不同。
+`OnJudge` 参与判定决策，上面的实现将原始上下文交回基础判定。`OnJudged` 接收判定完成后的通知。要选择接收这次事件的音符，见[筛选和绑定目标](note-selection.md)。要选择普通覆写、立即结算或消费触点，见[候选顺序与判定时序](judgement.md)。
 
 显式处理函数的名称由作者选择。编辑器还提供定时器、按钮点击、文本变化、窗口关闭、标签文本绑定、查询谓词、音乐替换准备和音频编辑的签名示例。插入方法后要在相应的定时声明、事件绑定或调用参数中使用它。补全覆盖语言登记的签名；具体回调的派发取决于所用 Phira-Pro 构建和绑定。
 

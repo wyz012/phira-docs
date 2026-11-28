@@ -11,7 +11,7 @@
 #endif
 
 plugin Intro {
-    override EventFlow OnStart(RunEvent e) {
+    override EventFlow OnScriptRunStart(RunEvent e) {
 #if LOCAL_FILES
         Log.Info(File.ReadText("story/intro.txt"));
 #else if PREVIEW
@@ -19,7 +19,7 @@ plugin Intro {
 #else
         Log.Info("开始");
 #endif
-        return base.OnStart(e);
+        return base.OnScriptRunStart(e);
     }
 }
 ```
@@ -55,7 +55,7 @@ plugin Intro {
 
 ### 显式覆写和尾部委托
 
-覆写宿主回调时显式写 `override`，使用回调表规定的同步返回类型。默认补全模板把 `return base.同名回调(原事件参数);` 放在末尾。示例中的 `base.OnStart(e)` 把这一次派发交给下一位处理者；其返回值直接向上传递。没有后续处理者时结果为 `EventFlow.Continue`。宿主不会在返回时再次派发已经执行过的处理者。
+覆写宿主回调时显式写 `override`，使用回调表规定的同步返回类型。默认补全模板把 `return base.同名回调(原事件参数);` 放在末尾。示例中的 `base.OnScriptRunStart(e)` 把这一次派发交给下一位处理者；其返回值直接向上传递。没有后续处理者时结果为 `EventFlow.Continue`。宿主不会在返回时再次派发已经执行过的处理者。
 
 对于判定覆写，写 `return base.OnJudge(ctx);` 可委托到下一判定处理者，链末调用游戏基础判定。已自行决定结果的路径可以直接返回合法结果。每条委托路径都必须以直接返回结束，最多调用一次，并传入当前方法未经重新赋值的原形参。错名、传其他事件、保存委托结果后继续执行、在普通方法中调用 `base` 均报错。形参名可由作者选择。
 
