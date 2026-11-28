@@ -24,6 +24,8 @@
 
 玩家打开暂停菜单时触发一次 `OnPauseMenuEnter`。菜单显示期间，每个界面渲染帧触发一次 `InPauseMenu`，`e.Time.Seconds` 保持暂停时的谱面时间。继续、重开或返回会让原实例收到一次 `OnPauseMenuExit`。只调用 `Playback.Pause()` 不会打开玩家菜单。这四个通知都写作同步 `void` 方法。普通脚本任务在玩家暂停时仍然挂起。
 
+需要跳转谱面时间时，在 `OnStart` 或普通玩法回调中调用 `Playback.SeekSeconds`、`Playback.SeekBeat`。在上述四个生命周期通知里直接调用会触发脚本错误。暂停通知出错时，原生菜单仍可操作。
+
 ```pcs
 plugin MenuStatus {
     void OnChartLoad(RunEvent e) { Log.Info("谱面已加载"); }
