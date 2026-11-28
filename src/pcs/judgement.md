@@ -4,6 +4,8 @@
 
 使用含本轮功能的 Phira-Pro，在普通游戏（Normal/NoRetry）中启用实验性 V4。Pezeditor 本地预览不执行谱面判定脚本。自动播放的常规命中使用原生流程；显式调用 Note 方法仍按下表的安全点提交。
 
+在已绑定的 `note` 行为中，`this` 指向当前音符。在 `OnJudge` 中可以用 `this.Width` 或 `ctx.Note.Width` 访问同一属性，判定决策和触点控制仍使用 `ctx`。[当前绑定音符的示例](note-selection.md#用-this-操作已经绑定的音符)
+
 | 写法 | 音符 | 触点 |
 | --- | --- | --- |
 | `return ctx.Resolve(result);` | 为当前候选音符登记普通覆写，在普通 Perfect 晚侧窗口结束后结算。 | 不自动消费。 |

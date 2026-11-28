@@ -27,6 +27,28 @@ note WatchChord {
 
 字段顺序自由。字段重复、未知字段、缺少必填项或不合法的数值会报错。没有候选时跳过该绑定。绑定后沿用对象身份，修改该音符的判定时间不会把回调移交给另一颗音符。`MaxMatch` 决定创建哪些绑定；真正游戏中哪个触点先试哪个音符，见[触点判定](judgement.md)。
 
+## 用 this 操作已经绑定的音符
+
+在已绑定的 `note` 行为方法里，`this` 是当前这颗音符的 `Note` 句柄。绑定选中多颗音符时，每颗音符有自己的行为实例和 `this`。在 Pezeditor 输入 `this.` 可补全 `Width`、`SourceIndex`、`ResolveNow(...)` 等成员。
+
+```pcs
+note FocusNote {
+    void OnScriptRunStart(RunEvent e) {
+        this.Width = 1.25;
+    }
+
+    override JudgeDecision OnJudge(JudgeContext ctx) {
+        Note n = this;
+        if (n.SourceIndex == 0) return ctx.Resolve(JudgeResult.Perfect);
+        return base.OnJudge(ctx);
+    }
+}
+```
+
+在 `OnJudge` 里，`this` 和 `ctx.Note` 指向同一颗音符。需要查看判定结束时的快照时，用 `OnJudged` 里的 `e.Note`。需要只显式结算这颗音符时，可在持有绑定的方法中调用 `this.ResolveNow(result)`，返回 `void`。要从 `OnJudge` 传回一个决策，写 `return ctx.ResolveNow(result);`。
+
+行为自身的字段可以用裸名，`this.Helper()` 优先调用行为中同名的脚本方法。插件可从 `Main.GetNotes()` 或 `Main.GetLine(0).GetNotes()` 取得音符。使用 `this` 需要含绑定音符句柄的实验性 V4 游戏构建。
+
 ## 按条件遍历（V4）
 
 在脚本函数中用 `Main.GetNotes()` 遍历全谱，用 `Main.GetLine(0).GetNotes()` 遍历当前归属于指定线的音符。下面把区间 `[12, 16)` 秒内的音符加宽。包含 12 秒，排除 16 秒。

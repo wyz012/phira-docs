@@ -26,6 +26,7 @@
 | --- | --- |
 | `Main.GetLine(index)`、`Main.GetNotes()`、`line.GetNotes()` | 按源编号取线、枚举全谱、枚举该线当前所属音符。[绑定目标和遍历示例](note-selection.md) |
 | `n.SourceLine`、`n.SourceIndex`、`n.Parent` | 读源编号或当前父线。脱离父线后 `Parent` 可为空。 |
+| `this` | 在已绑定的 `note` 行为方法中取得当前游戏音符，等同于 `OnJudge` 内的 `ctx.Note`。[用 this 操作绑定音符](note-selection.md#用-this-操作已经绑定的音符) |
 | `n.Time`、`n.EndTime`、`n.OffsetTime` | 前两项为头、尾时刻；写 `OffsetTime` 相对加载时的原始判定时刻平移，以秒为单位。Hold 头尾一起平移。 |
 | `n.Pos` / `n.pos`、`OffsetX`、`OffsetY`、`Width`、`Height` | `Pos` 写绝对坐标，1350×900 逻辑画布中心为原点，右、上为正。`OffsetX/Y` 为切向/法向位移，宽高为倍率。写 `Pos`、`OffsetY`、`OffsetTime` 会脱离判定线和事件。 |
 | `n.HookJudged(handler)`、`OnJudged(JudgedEvent e)` | 订阅判定后的结果。快照包括 `e.Note.SourceLine`、`e.Note.SourceIndex`、`e.Note.Time`、`e.Result`、`e.Offset`、`e.AccuracyEligible` 和 `e.Time`。 |

@@ -34,6 +34,7 @@ plugin Counter {
 | 顺序 | `override int Order = 10;` 给类型设置默认顺序。实例可单独指定 Order，文件还可指定 `#load_order`。同一事件内的排序见[加载顺序](preprocessing.md)。 |
 | 音符判定优先级 | 在 `note` 类型体内写 `override float JudgePriority = -0.5f;`。值越小越先匹配。默认 Drag/Hold 为 0，Tap/Flick 为 1。同音符多个处理器的顺序由 `Order` 控制。[比较、并列与触点传递](judgement.md) |
 | 普通方法 | `int Sum(int a, int b) { return a + b; }`。可写 `public`、`private` 修饰符。以 `void` 声明无返回值方法。 |
+| 当前绑定音符 | 在已绑定的 `note` 行为方法中，`this` 是当前游戏 `Note`。可以写 `this.Width = 1.25;`，也可以赋给 `Note n`。[`this` 和音符绑定](note-selection.md#用-this-操作已经绑定的音符) |
 | 表达式方法 | `int Sum(int a, int b) => a + b;`；`void Say() => Log.Info("开始");`。箭头后有分号。 |
 | 定时与异步 | `at sec(2) void Tick(TimerEvent e) { … }` 或 `at beat(8) async Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。可挂起的方法写 `async Task`，`await` 等待可挂起操作。同步覆写不能挂起。 |
 | 事件覆写 | 通知方法依[回调表](callbacks.md)声明。可覆写的事件用 `override 返回类型 名称(参数)`；`return base.同名方法(原参数);` 尾部委托。只有 `note` 能覆写 `OnJudge`。 |
