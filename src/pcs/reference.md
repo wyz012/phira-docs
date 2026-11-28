@@ -32,6 +32,7 @@ plugin Counter {
 | 类型字段 | `int count = 0;` 保存实例字段；`global int total = 0;` 声明共享字段。可在同一声明中写多个同类型名字，例如 `track float x = 0, y = 0;`。 |
 | 编辑器输入 | `property T name = 默认值;` 提供实例可覆盖的输入；`track T name = 默认值;` 还可由参数轨道取样。实例配置用稳定 ID 关联值和轨道。 |
 | 顺序 | `override int Order = 10;` 给类型设置默认顺序。实例可单独指定 Order，文件还可指定 `#load_order`。同一事件内的排序见[加载顺序](preprocessing.md)。 |
+| 音符判定优先级 | 在 `note` 类型体内写 `override float JudgePriority = -0.5f;`。值越小越先匹配。默认 Drag/Hold 为 0，Tap/Flick 为 1。同音符多个处理器的顺序由 `Order` 控制。[比较、并列与触点传递](judgement.md) |
 | 普通方法 | `int Sum(int a, int b) { return a + b; }`。可写 `public`、`private` 修饰符。以 `void` 声明无返回值方法。 |
 | 表达式方法 | `int Sum(int a, int b) => a + b;`；`void Say() => Log.Info("开始");`。箭头后有分号。 |
 | 定时与异步 | `at sec(2) void Tick(TimerEvent e) { … }` 或 `at beat(8) async Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。可挂起的方法写 `async Task`，`await` 等待可挂起操作。同步覆写不能挂起。 |
