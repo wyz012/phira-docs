@@ -6,17 +6,19 @@
 
 | 回调 | 类型 | 参数 | 支持的形式 |
 | --- | --- | --- | --- |
-| OnChartLoad | plugin | RunEvent | void |
-| OnPauseMenuEnter、OnPauseMenuExit | plugin | RunEvent | void |
-| InPauseMenu | plugin | FrameEvent | void |
-| OnStart | plugin | RunEvent | void、async Task、override EventFlow |
-| OnStop | plugin | RunEvent | void、override EventFlow |
-| OnAttach、OnDetach | line、note、noise、block | BindingEvent | void、override EventFlow |
+| OnChartLoad | 全部五类 | RunEvent | void |
+| OnPauseMenuEnter、OnPauseMenuExit | 全部五类 | RunEvent | void |
+| InPauseMenu | 全部五类 | FrameEvent | void |
+| OnStart | 全部五类 | RunEvent | void、async Task、override EventFlow |
+| OnStop | 全部五类 | RunEvent | void、override EventFlow |
+| OnAttach、OnDetach | 全部五类 | BindingEvent | void、override EventFlow |
 | OnActivate、OnDeactivate | 全部五类 | ActivationEvent | void、override EventFlow |
 | OnUpdate | 全部五类 | FrameEvent | void、async Task、override EventFlow |
-| OnJudged | plugin、line、note、block | JudgedEvent | void、async Task、override EventFlow |
+| OnJudged | 全部五类 | JudgedEvent | void、async Task、override EventFlow |
 | OnJudge | note | JudgeContext | override JudgeDecision |
-| OnStatsChanged | plugin | StatsChangedEvent | void |
+| OnStatsChanged | 全部五类 | StatsChangedEvent | void |
+
+`plugin MyRules` 中的 `MyRules` 是作者自取的类名。五类声明都可使用表中的公开通知。唯一限定接收者的回调是 `note` 的 `OnJudge`。可声明的回调在实例启用且宿主确有对应事件时触发；判定后通知 `OnJudged` 按已有宿主关系派发。
 
 ### 加载谱面与暂停菜单
 
@@ -36,6 +38,8 @@ plugin MenuStatus {
 ```
 
 在类型体内输入 `InP` 可以补全逐帧通知。编辑 `OnJudge(JudgeContext ctx)` 时，输入 `ctx.` 可查看 `Point`、`Note`、`Consume()`、`Reject()` 和 `Resolve(result)`。先判断 `ctx.Point != null` 再读取 `ctx.Point.Position`。这些候选描述 PCS 接口；原生判定覆写的接入情况取决于游戏版本。
+
+Pezeditor 的「流程图」读取当前源码。语法错误会在代码页标红，点击「定位到出错处」可跳到对应行、列。改动已配置的字段名时，解析提示会列出旧声明、输入 ID、实例值和参数轨道的引用数量。选择「关联改名后的输入」后保存，即可沿用这些值和轨道。未被使用的示例类可以直接换成自己的类名；已有实例或控件回调的类改名时，选择「关联改名后的类」即可保留原配置。
 
 ```pcs
 note DefaultJudge {
