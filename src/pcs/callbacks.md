@@ -6,6 +6,9 @@
 
 | 回调 | 类型 | 参数 | 支持的形式 |
 | --- | --- | --- | --- |
+| OnChartLoad | plugin | RunEvent | void |
+| OnPauseMenuEnter、OnPauseMenuExit | plugin | RunEvent | void |
+| InPauseMenu | plugin | FrameEvent | void |
 | OnStart | plugin | RunEvent | void、async Task、override EventFlow |
 | OnStop | plugin | RunEvent | void、override EventFlow |
 | OnAttach、OnDetach | line、note、noise、block | BindingEvent | void、override EventFlow |
@@ -14,6 +17,23 @@
 | OnJudged | plugin、line、note、block | JudgedEvent | void、async Task、override EventFlow |
 | OnJudge | note | JudgeContext | override JudgeDecision |
 | OnStatsChanged | plugin | StatsChangedEvent | void |
+
+### 加载谱面与暂停菜单
+
+在支持这四项通知的 Phira-Pro 构建中，将插件添加为启动实例后，`OnChartLoad` 在新谱面会话成功进入时执行一次，先于 `OnStart`。重开和跳转沿用当前谱面会话。
+
+玩家打开暂停菜单时触发一次 `OnPauseMenuEnter`。菜单显示期间，每个界面渲染帧触发一次 `InPauseMenu`，`e.Time.Seconds` 保持暂停时的谱面时间。继续、重开或返回会让原实例收到一次 `OnPauseMenuExit`。只调用 `Playback.Pause()` 不会打开玩家菜单。这四个通知都写作同步 `void` 方法。普通脚本任务在玩家暂停时仍然挂起。
+
+```pcs
+plugin MenuStatus {
+    void OnChartLoad(RunEvent e) { Log.Info("谱面已加载"); }
+    void OnPauseMenuEnter(RunEvent e) { Log.Info("打开暂停菜单"); }
+    void InPauseMenu(FrameEvent e) { }
+    void OnPauseMenuExit(RunEvent e) { Log.Info("离开暂停菜单"); }
+}
+```
+
+在类型体内输入 `InP` 可以补全逐帧通知。编辑 `OnJudge(JudgeContext ctx)` 时，输入 `ctx.` 可查看 `Point`、`Note`、`Consume()`、`Reject()` 和 `Resolve(result)`。先判断 `ctx.Point != null` 再读取 `ctx.Point.Position`。这些候选描述 PCS 接口；原生判定覆写的接入情况取决于游戏版本。
 
 ```pcs
 note DefaultJudge {
