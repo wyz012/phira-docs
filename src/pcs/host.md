@@ -43,6 +43,7 @@ Note 或 Line 的 `FragmentShader` 绑定在工作台声明的对象片元 ID，
 
 ## 文件、资源与宿主支持
 
+- 通过公开成员清单查询、读取和写入判定线，见[受控反射](reflection.md)。
 - `File.ReadText/WriteText`、`ReadBase64/WriteBase64`、`Exists`、`List` 和 `Json.Parse` 的声明与玩家授权见[文件权限](files.md)和 [JSON 节点](json.md)。
 - `Image`、`AudioClip`、`MediaResult`、`MusicEditContext`、`AudioEditor` 等类型可以出现在语言合约中。资源输入使用谱面内相对路径。解析器可表达 `image("ui/icon.png")`、`Music.Replace(...)`、`clip.Edit(...)`、泛型绑定、`Scope.Line(...)` 以及接受谓词的选择器；能否执行取决于宿主接线。上面的音符筛选示例使用已经有游戏入口的形式。
 - 五种类型都可以声明公开通知。`OnJudge` 限定 `note`。定义类型或通过补全插入签名，并不会创建实例、选中音符或订阅整个谱面。使用旧版配置时查 [V1 接口与 Query](legacy.md)。
