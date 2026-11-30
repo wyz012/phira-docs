@@ -315,7 +315,7 @@
 
 ### `JsonObject`
 
-旧类型名 `Dictionary<object>` 使用同一组成员。用字符串键或数组下标访问一个节点时返回 `JsonObject`，转换与报错规则见 [JSON 节点](json.md)。
+用字符串键或数组下标访问一个节点时返回 `JsonObject`，转换与报错规则见 [JSON 节点](json.md)。
 
 | 成员 | 补全签名 |
 | --- | --- |

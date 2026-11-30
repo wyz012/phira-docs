@@ -1,6 +1,6 @@
 # 读取 JSON 对象
 
-PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。**每次下标访问也返回一个 `JsonObject` 节点**，无论节点装的是对象、数组、字符串、数字、布尔值还是空值。可以先连续取下标，再由接收变量、参数或返回值的类型决定如何转换。旧草稿里的 `Dictionary<object>` 仍可作为 `JsonObject` 的类型别名。调用前必须在活动源码头声明 `#request Permission.File`，并由玩家批准当前谱面版本。内联字符串和从文件读取的文本使用相同的权限检查。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
+PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。**每次下标访问也返回一个 `JsonObject` 节点**，无论节点装的是对象、数组、字符串、数字、布尔值还是空值。可以先连续取下标，再由接收变量、参数或返回值的类型决定如何转换。旧的 `Dictionary<object>` JSON 别名已退役，请使用 `JsonObject`。调用前必须在活动源码头声明 `#request Permission.File`，并由玩家批准当前谱面版本。内联字符串和从文件读取的文本使用相同的权限检查。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
 
 假设谱面内的 `story/intro.json` 内容如下：
 

@@ -12,11 +12,10 @@
   - [条件编译、加载顺序与覆写](pcs/preprocessing.md)
   - [回调与自动补全](pcs/callbacks.md)
   - [谱面文件权限](pcs/files.md)
-  - [受控反射](pcs/reflection.md)
+  - [Traverse 与调用补丁](pcs/reflection.md)
   - [读取 JSON 对象](pcs/json.md)
   - [编辑暂停菜单](pcs/pause-menu.md)
   - [按钮、触点和限轴拖动](pcs/touch.md)
-  - [V1 语言与 Query 参考](pcs/legacy.md)
 - [Pezeditor 制谱工作流](editor/workflow.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 

@@ -1,38 +1,65 @@
-# PCS V4 受控反射
+# PCS Traverse 与调用补丁
 
-反射清单第 1 版适用于支持此功能的 PCS V4 本地游玩。先在活动文件头声明 `#request Permission.ReflectCode`。玩家在 Phira-Pro 的原生权限界面确认两次，第二次至少等待 5 秒。拒绝或撤销后，后续反射调用会报告权限错误，已完成的修改保留到本局按原机制重建对象。
+当前 PCS 源码无需版本行。旧有的 `#version 4.1` 按同一语法读取。`#request` 和条件编译指令放在文件头，条件块在 `#Patches` 和类型声明前闭合。
 
-| 公开签名 | 作用 |
+## Traverse 操作
+
+先声明 `#request Permission.ReflectCode`。本地游玩时由玩家在 Phira-Pro 原生界面确认两次，两次之间至少等待 5 秒。拒绝、撤销或关闭脚本会阻止后续反射与补丁。
+
+| 签名 | 作用 |
 | --- | --- |
-| `bool Reflection.HasMember(object target, string memberName)` | 查询对象是否公开该成员。名称区分大小写。 |
-| `object Reflection.GetMember(object target, string memberName)` | 读取公开成员，返回值保留实际类型。 |
-| `bool Reflection.SetMember(object target, string memberName, object value)` | 通过游戏原有的 setter 写入公开成员。成功返回 `true`。 |
+| `Traverse Traverse.Create(object target)` | 取得对象的受控反射入口 |
+| `TraverseProperty Traverse.Property(string name)` | 选择区分大小写的公开属性 |
+| `bool TraverseProperty.Exists()` | 查询属性是否公开 |
+| `object TraverseProperty.GetValue()` | 读取属性并保留实际类型 |
+| `void TraverseProperty.SetValue(object value)` | 通过游戏原有 setter 写入 |
 
-| 目标类型和成员 | 操作 | 值 |
-| --- | --- | --- |
-| `Line.Rotation` | 读和写 | `double`，局部角度，顺时针为正 |
-| `Line.WorldRotation` | 读 | `double`，世界角度，顺时针为正 |
-
-清单第 1 版公开的是判定线属性。给只读属性赋值、写入未公开名称或传入不兼容的值时，游戏拒绝该调用并保留此前状态。常量名称和已知目标类型可以在编辑时检查。动态字符串在游戏执行时检查，同样只匹配该版本公开的成员。
-
-## 在积木里选成员
-
-在 PCS 工作台选择 V4 的「积木工作台」，用语句面板添加「反射写入成员」。点选积木后，`target` 写对象表达式，例如 `Main.GetLine(0)`。成员下拉框只显示可写属性。选择 `Line.Rotation` 会生成正式名称 `"Rotation"`。如果名称由其它语句决定，选择「运行时表达式」并填写变量名。
+`Line.Rotation` 支持读写。`Line.WorldRotation` 只读。两者使用顺时针为正的度数。积木可选择公开成员或使用运行时表达式。大小写错误、未公开成员、只读写入和不兼容的值会报告调用位置。
 
 ```pcs
-#version 4.1
 #request Permission.ReflectCode
 
-plugin ReflectionDemo {
-    at beat(1) void SetFirstAngle(TimerEvent e) {
-        Reflection.SetMember(target = Main.GetLine(0), memberName = "Rotation", value = 30.0);
-    }
-
-    at beat(4) void SetSecondAngle(TimerEvent e) {
+plugin Angles {
+    at beat(1) void Write(TimerEvent e) {
         string member = "Rotation";
-        Reflection.SetMember(target = Main.GetLine(0), memberName = member, value = 45.0);
+        Traverse.Create(target = Main.GetLine(0))
+            .Property(name = member).SetValue(value = 30.0);
     }
 }
 ```
 
-保存 V4 配置，确认该插件已加入启动实例，再导出 PEZ。用支持清单第 1 版的 Phira-Pro 导入并开启实验 V4。本地游玩验证谱含静态和动态两次旋转，远程 V4 安装仍待开放。
+## Prefix 与 Postfix
+
+```pcs
+#request Permission.ReflectCode
+
+#Patches
+{
+    [Postfix(Line.Rotation.Getter)] [Order(1)]
+    void VisibleAngle(Line __instance, ref double __return) {
+        __return = __instance.original() + 12.0;
+    }
+
+    [Postfix(Time.SecondsAtBeat)]
+    void BeatClock(double beat, ref double __return, Function<double,double> __original) {
+        __return = __original(beat + 1.0);
+    }
+}
+```
+
+工作台的「添加补丁」按公开清单生成事件帽。处理函数不使用插件 `this`，也不需要创建插件实例。实例入口通过 `__instance` 注入当前对象，目标签名允许修改的参数用 `ref`。公开清单目前包括 `Line.Rotation.Getter`、`Line.Rotation.Setter`、`Line.WorldRotation.Getter` 和 `Time.SecondsAtBeat`。
+
+Prefix 按 `Order`、`#load_order`、注册顺序执行。Postfix 逆序执行。允许跳过时，`bool` Prefix 返回 `false` 可跳过后续 Prefix 与原调用。跳过有返回值的目标前须通过 `ref __return` 写入结果，Postfix 仍会执行。
+
+同对象同入口重入沿当前链继续。Postfix 只在原调用已发生时才能显式重调。实例调用 `__instance.original()`，静态入口声明完整签名的 `Function<…> __original`。无实参表示沿用实际传给原函数的实参。重调绕过当前补丁链，返回的值只有赋给 `__return` 才会替换外层结果。`__original` 只能在当前同步 Postfix 内使用。
+
+补丁错误由原生界面提供继续、重开和退出。继续停用当前故障补丁至本运行代结束，撤销该补丁未提交的参数和结果修改。重开重新注册补丁。
+
+## 退役写法
+
+- `Reflection.HasMember/GetMember/SetMember` 分别改为 `Traverse.Create(target).Property(name).Exists()/GetValue()/SetValue(value)`。
+- `OnStart` 和 `base.OnStart(e)` 改为 `OnScriptRunStart` 和 `base.OnScriptRunStart(e)`。`OnNoteJudged` 旧回调名改为 `OnJudged`。
+- JSON 使用 `JsonObject`。旧 `Dictionary<object>` JSON 别名已退役。
+- V1 的 `Plugin`、旧事件属性和 `phira-cs1` 清单已退役。`#version 1` 无法启用它们。
+
+此开发版的 Play 验收使用本地 GameScene，远程 V4 授权仍未开放。

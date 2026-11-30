@@ -26,7 +26,7 @@
 
 当前 Phira-Pro 向已启动的插件和已绑定的音符行为派发 `OnScriptRunStart`。插件还可用 `override EventFlow` 延续或停止插件的启动处理链。
 
-旧名 `OnStart` 仍会触发同一个回调。迁移覆写时，把声明和 `return base.OnStart(e);` 一起改成 `OnScriptRunStart`。同一类型只需使用一个名字。
+旧名 `OnStart` 已退役。迁移时使用 `OnScriptRunStart`，覆写尾调用写为 `return base.OnScriptRunStart(e);`。
 
 玩家打开暂停菜单时触发一次 `OnPauseMenuEnter`。菜单显示期间，每个界面渲染帧触发一次 `InPauseMenu`，`e.Time.Seconds` 保持暂停时的谱面时间。继续、重开或返回会让原实例收到一次 `OnPauseMenuExit`。只调用 `Playback.Pause()` 不会打开玩家菜单。这四个通知都写作同步 `void` 方法。普通脚本任务在玩家暂停时仍然挂起。
 

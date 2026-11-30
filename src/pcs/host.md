@@ -2,7 +2,7 @@
 
 在 Pezeditor 里写的 PCS 由 Phira-Pro 游戏宿主执行。下面的表按对象组织，适用于启用了相应功能的 V4 开发构建。时间都以谱面为基准。有些写法能通过语言解析，但当前游戏没有对应对象或调度入口，详见本页末节。
 
-启动处理函数在新源码里写 `OnScriptRunStart(RunEvent e)`。已有脚本中的 `OnStart` 是它的兼容名，同一类型中两种拼写只能选一种。覆写时的尾调用使用与所写声明相同的名字。
+启动处理函数在新源码里写 `OnScriptRunStart(RunEvent e)`。覆写时的尾调用写作 `base.OnScriptRunStart(e)`。
 
 按类型查完整的点号补全和参数，见[成员与方法签名索引](members.md)。例如用 `JudgeContext` 查当前触点的方法，用 `Note` 查音符句柄的方法。
 
@@ -46,4 +46,4 @@ Note 或 Line 的 `FragmentShader` 绑定在工作台声明的对象片元 ID，
 - 通过公开成员清单查询、读取和写入判定线，见[受控反射](reflection.md)。
 - `File.ReadText/WriteText`、`ReadBase64/WriteBase64`、`Exists`、`List` 和 `Json.Parse` 的声明与玩家授权见[文件权限](files.md)和 [JSON 节点](json.md)。
 - `Image`、`AudioClip`、`MediaResult`、`MusicEditContext`、`AudioEditor` 等类型可以出现在语言合约中。资源输入使用谱面内相对路径。解析器可表达 `image("ui/icon.png")`、`Music.Replace(...)`、`clip.Edit(...)`、泛型绑定、`Scope.Line(...)` 以及接受谓词的选择器；能否执行取决于宿主接线。上面的音符筛选示例使用已经有游戏入口的形式。
-- 五种类型都可以声明公开通知。`OnJudge` 限定 `note`。定义类型或通过补全插入签名，并不会创建实例、选中音符或订阅整个谱面。使用旧版配置时查 [V1 接口与 Query](legacy.md)。
+- 五种类型都可以声明公开通知。`OnJudge` 限定 `note`。定义类型或通过补全插入签名，并不会创建实例、选中音符或订阅整个谱面。现行脚本和已退役语法的替代写法见 [Traverse 与调用补丁](reflection.md)。
