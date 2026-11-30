@@ -96,7 +96,7 @@ note ClickOnly {
 
 ```pcs
 plugin ScheduledResult {
-    at beat(2) void SetResult(TimerEvent e) {
+    at beat(2) override void SetResult(TimerEvent e) {
         foreach (Note n in Main.GetLine(0).GetNotes()) {
             if (n.SourceIndex == 0) {
                 n.Resolve(JudgeResult.Good);

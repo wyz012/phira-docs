@@ -3,6 +3,7 @@
 - [简介](./README.md)
 
 - [PCS V4 脚本入门](pcs/index.md)
+  - [用积木写谱面脚本](pcs/block-project.md)
   - [语法与消歧](pcs/language.md)
   - [V4 完整语法参考](pcs/reference.md)
   - [Note 音符筛选与绑定](pcs/note-selection.md)

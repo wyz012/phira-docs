@@ -11,7 +11,7 @@ PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 
 ```pcs
 #request Permission.File
 plugin Story {
-    void OnScriptRunStart(RunEvent e) {
+    override void OnScriptRunStart(RunEvent e) {
         JsonObject intro = Json.Parse(File.ReadText("story/intro.json"));
         string title = intro["title"];
         JsonObject firstChapter = intro["chapters"][0];

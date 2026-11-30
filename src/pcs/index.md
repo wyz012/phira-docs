@@ -4,7 +4,7 @@ PCS 是谱面脚本语言。下面的例子使用实验方言 `phira-cs4`。在 
 
 ```pcs
 plugin Intro {
-    void OnScriptRunStart(RunEvent e) {
+    override void OnScriptRunStart(RunEvent e) {
         Log.Info("脚本实例开始运行");
     }
 }

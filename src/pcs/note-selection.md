@@ -6,7 +6,7 @@
 
 ```pcs
 note WatchChord {
-    void OnJudged(JudgedEvent e) {
+    override void OnJudged(JudgedEvent e) {
         int index = e.Note.SourceIndex;
         Log.Info("和弦中的音符 {index} 已结算");
     }
@@ -33,7 +33,7 @@ note WatchChord {
 
 ```pcs
 note FocusNote {
-    void OnScriptRunStart(RunEvent e) {
+    override void OnScriptRunStart(RunEvent e) {
         this.Width = 1.25;
     }
 
@@ -55,7 +55,7 @@ note FocusNote {
 
 ```pcs
 plugin WidenPhrase {
-    void OnScriptRunStart(RunEvent e) {
+    override void OnScriptRunStart(RunEvent e) {
         foreach (Note n in Main.GetLine(0).GetNotes()) {
             if (n.Time >= 12.0 && n.Time < 16.0) {
                 n.Width = 1.25;

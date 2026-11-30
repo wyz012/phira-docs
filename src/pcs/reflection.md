@@ -20,7 +20,7 @@
 #request Permission.ReflectCode
 
 plugin Angles {
-    at beat(1) void Write(TimerEvent e) {
+    at beat(1) override void Write(TimerEvent e) {
         string member = "Rotation";
         Traverse.Create(target = Main.GetLine(0))
             .Property(name = member).SetValue(value = 30.0);
@@ -36,12 +36,12 @@ plugin Angles {
 #Patches
 {
     [Postfix(Line.Rotation.Getter)] [Order(1)]
-    void VisibleAngle(Line __instance, ref double __return) {
+    override void VisibleAngle(Line __instance, ref double __return) {
         __return = __instance.original() + 12.0;
     }
 
     [Postfix(Time.SecondsAtBeat)]
-    void BeatClock(double beat, ref double __return, Function<double,double> __original) {
+    override void BeatClock(double beat, ref double __return, Function<double,double> __original) {
         __return = __original(beat + 1.0);
     }
 }

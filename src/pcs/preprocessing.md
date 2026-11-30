@@ -45,8 +45,8 @@ plugin Intro {
 
 ### 显式覆写和尾部委托
 
-覆写宿主回调时显式写 `override`，使用回调表规定的同步返回类型。默认补全模板把 `return base.同名回调(原事件参数);` 放在末尾。示例中的 `base.OnScriptRunStart(e)` 把这一次派发交给下一位处理者；其返回值直接向上传递。没有后续处理者时结果为 `EventFlow.Continue`。宿主不会在返回时再次派发已经执行过的处理者。
+宿主回调统一用 `override`。有决定权的回调使用回调表规定的同步返回类型。示例中的 `return base.OnScriptRunStart(e);` 适用于返回 `EventFlow` 的决定链，会把这一次派发交给下一位处理者并直接向上传递结果。没有后续处理者时结果为 `EventFlow.Continue`。宿主会保留已经派发的位置。
 
 对于判定覆写，写 `return base.OnJudge(ctx);` 可委托到下一判定处理者，链末调用游戏基础判定。已自行决定结果的路径可以直接返回合法结果。每条委托路径都必须以直接返回结束，最多调用一次，并传入当前方法未经重新赋值的原形参。错名、传其他事件、保存委托结果后继续执行、在普通方法中调用 `base` 均报错。形参名可由作者选择。
 
-已有 `void` 和 `async Task` 通知继续按回调表派发。纯通知回调（如 `OnStatsChanged`）、计时器及自定义按钮处理函数使用各自原有的签名。详见[回调表](callbacks.md)。
+普通 `override void` 通知按顺序派发。可挂起的通知和计时器还可以用 `override Task` 或 `override async Task` 选择同次派发的等待方式。 [回调表](callbacks.md)

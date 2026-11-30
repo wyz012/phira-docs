@@ -7,7 +7,7 @@
 ```pcs
 plugin Counter {
     int count = 0;
-    void OnScriptRunStart(RunEvent e) {
+    override void OnScriptRunStart(RunEvent e) {
         foreach (n in Main.GetNotes()) {
             count = count + 1;
         }

@@ -14,13 +14,13 @@
 #request Permission.UI
 
 plugin ChartFlow {
-    at beat(1) void StopForPrompt(TimerEvent e) {
+    at beat(1) override void StopForPrompt(TimerEvent e) {
         Main.Pause();
     }
 }
 
 plugin PromptControls {
-    void Continue(ClickEvent e) {
+    override void Continue(ClickEvent e) {
         Main.Resume();
     }
 }

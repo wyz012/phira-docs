@@ -15,11 +15,11 @@ plugin Counter {
 
     bool Reached(int value) => value >= limit;
 
-    void OnScriptRunStart(RunEvent e) {
+    override void OnScriptRunStart(RunEvent e) {
         hits = 0;
     }
 
-    at beat(8) void Report(TimerEvent e) {
+    at beat(8) override void Report(TimerEvent e) {
         Log.Info("累计 {hits} 次");
     }
 }
@@ -36,7 +36,7 @@ plugin Counter {
 | 普通方法 | `int Sum(int a, int b) { return a + b; }`。可写 `public`、`private` 修饰符。以 `void` 声明无返回值方法。 |
 | 当前绑定音符 | 在已绑定的 `note` 行为方法中，`this` 是当前游戏 `Note`。可以写 `this.Width = 1.25;`，也可以赋给 `Note n`。[`this` 和音符绑定](note-selection.md#用-this-操作已经绑定的音符) |
 | 表达式方法 | `int Sum(int a, int b) => a + b;`；`void Say() => Log.Info("开始");`。箭头后有分号。 |
-| 定时与异步 | `at sec(2) void Tick(TimerEvent e) { … }` 或 `at beat(8) async Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。可挂起的方法写 `async Task`，`await` 等待可挂起操作。同步覆写不能挂起。 |
+| 定时与异步 | `at sec(2) override void Tick(TimerEvent e) { … }` 或 `at beat(8) override Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。可挂起的回调也可加 `async`，让同次派发的后续接收者等待本组。 |
 | 事件覆写 | 通知方法依[回调表](callbacks.md)声明。可覆写的事件用 `override 返回类型 名称(参数)`；`return base.同名方法(原参数);` 尾部委托。只有 `note` 能覆写 `OnJudge`。 |
 
 定义类型后，在工作台「实例和输入」创建启动实例或绑定已有对象。脚本中的对象创建、添加与绑定写法也能形成语法树，例如 `new T { power = 2 }`、`Main.Add(obj)`、`Main.Create(T { power }, order = 2)`、`Main.Bind<T>(target, power = 2)`。具体宿主须实现相应类型与调用，核对方法见[运行接口](host.md)。

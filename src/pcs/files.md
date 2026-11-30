@@ -5,7 +5,7 @@
 ```pcs
 #request Permission.File
 plugin Reader {
-    void OnScriptRunStart(RunEvent e) {
+    override void OnScriptRunStart(RunEvent e) {
         if (File.Exists("story/intro.txt")) {
             Log.Info(File.ReadText("story/intro.txt"));
         }

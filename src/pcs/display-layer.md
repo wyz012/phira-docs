@@ -1,6 +1,6 @@
 # 控件显示层和噪域
 
-在「PCS 工作台 → 控件布局」选中窗口、按钮、文字或输入框，再填写「显示层」。对应的布局字段是 `displayLayer`，支持有限双精度数值。值越大越靠前，负数和小数可插在已有画面层之间。留空时使用默认值 4，与早期谱面的控件位置一致。
+在「脚本 → 源码与高级配置 → 控件布局」选中窗口、按钮、文字或输入框，再填写「显示层」。对应的布局字段是 `displayLayer`，支持有限双精度数值。值越大越靠前，负数和小数可插在已有画面层之间。留空时使用默认值 4，与早期谱面的控件位置一致。
 
 | 层值 | 同值控件绘制在这一阶段之后 |
 | --- | --- |
@@ -19,7 +19,7 @@
 #request Permission.UI
 
 plugin LayerTimeline {
-    at beat(6) void RaiseControl(TimerEvent e) {
+    at beat(6) override void RaiseControl(TimerEvent e) {
         UI.Get("layer_switch").DisplayLayer = 3.5;
     }
 }
