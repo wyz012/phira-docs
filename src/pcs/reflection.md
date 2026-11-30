@@ -55,6 +55,8 @@ Prefix 按 `Order`、`#load_order`、注册顺序执行。Postfix 逆序执行�
 
 补丁错误由原生界面提供继续、重开和退出。继续停用当前故障补丁至本运行代结束，撤销该补丁未提交的参数和结果修改。重开重新注册补丁。
 
+嵌套补丁出错时，当前版本可续走已保存的目标调用链。外层 PCS 表达式在出错点的执行状态仍无法恢复，调用点之后依赖该表达式的代码也无法继续。
+
 ## 退役写法
 
 - `Reflection.HasMember/GetMember/SetMember` 分别改为 `Traverse.Create(target).Property(name).Exists()/GetValue()/SetValue(value)`。
