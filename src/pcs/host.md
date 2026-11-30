@@ -37,7 +37,7 @@
 
 ## 控件、触摸和着色
 
-工作台先配置控件和 ID，再用 `UI.Get("title")` 取真实控件。常用属性为 `Text`、`Position`、`Size`、`Rotation`、`Opacity`、`Visible`、`Enabled`、`Parent` 和 `DragAxis`。顶层控件以画布为基准，子控件的位置相对父窗口。暂停菜单的保留按钮使用独立的状态与操作规则。[控件事件和拖动](touch.md) · [暂停按钮与备用退出](pause-menu.md)
+工作台先配置控件和 ID，再用 `UI.Get("title")` 取真实控件。常用属性为 `Text`、`Position`、`Size`、`Rotation`、`Opacity`、`Visible`、`Enabled`、`Parent`、`DragAxis` 和 `DisplayLayer`。顶层控件以画布为基准，子控件的位置相对父窗口。暂停菜单的保留按钮使用独立的状态与操作规则。 [控件显示层](display-layer.md) · [控件事件和拖动](touch.md) · [暂停按钮与备用退出](pause-menu.md)
 
 Note 或 Line 的 `FragmentShader` 绑定在工作台声明的对象片元 ID，赋 `null` 清除。用 `SetShaderUniform(name, value)` 传有限标量、`Vec2` 或四个分量的数值数组；值的形状需匹配已声明的 uniform。对象片元使用当前对象的贴图，`Model`、`Projection`、`Texture` 与 `gl_` 前缀由渲染器保留。
 

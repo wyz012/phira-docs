@@ -207,6 +207,7 @@
 
 | 成员 | 补全签名 |
 | --- | --- |
+| `DisplayLayer` | `double DisplayLayer` |
 | `DragAxis` | `DragAxis DragAxis` |
 | `Enabled` | `bool Enabled` |
 | `Opacity` | `double Opacity` |
