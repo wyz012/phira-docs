@@ -15,6 +15,7 @@
   - [Traverse 与调用补丁](pcs/reflection.md)
   - [读取 JSON 对象](pcs/json.md)
   - [编辑暂停菜单](pcs/pause-menu.md)
+  - [用脚本暂停谱面](pcs/session-pause.md)
   - [按钮、触点和限轴拖动](pcs/touch.md)
 - [Pezeditor 制谱工作流](editor/workflow.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)

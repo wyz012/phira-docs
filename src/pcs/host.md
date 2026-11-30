@@ -13,7 +13,7 @@
 | `Time.Now`、`Time.Seconds` | 读取当前谱面时刻或秒数。`e.Time.Seconds` 读取事件发生时的快照。在暂停菜单的逐帧通知中，谱面时间保持冻结。 |
 | `Time.BaseBeat`、`Time.BaseSeconds` | 读取基于原谱时间轴的拍数与秒。用 `Time.Now in beats(a,b)` 或 `Time.Now in seconds(a,b)` 判断区间，拍数按基础 BPM 映射。 |
 | `await Time.Sleep(seconds)` | 在允许挂起的处理函数里等待。`at beat(…)`、`at sec(…)` 把事件安排在谱面时间轴上。 |
-| `Playback.Pause()`、`Playback.Resume()` | 设置或解除脚本的暂停。玩家打开原生暂停菜单时，普通脚本任务挂起，有专门的菜单通知。 |
+| `Main.Pause()`、`Main.Resume()` | 设置或解除当前谱面会话的共用暂停。音乐、时钟和游玩判定暂停，控件和脚本任务继续。 [用脚本暂停谱面](session-pause.md) |
 | `Playback.SeekBeat(b)`、`Playback.SeekSeconds(s)` | 跳到有效谱面位置，进入新一轮运行。跳转前完成所需写入，跳转后重新取得对象。四个加载/暂停生命周期通知中的限制见[回调表](callbacks.md)。 |
 | `Auto.On()`、`Auto.Off()` | 切换自动演奏。 |
 | `Stats.Score`、`Stats.Combo`、`Stats.Accuracy` | 当前分数、连击与实时准度。分数范围 0～1,000,000，连击为非负 32 位有符号整数，准度是 0～1 的有限数值。直接调整统计不会生成某个音符的判定。 |

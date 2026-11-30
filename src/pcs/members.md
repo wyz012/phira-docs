@@ -14,7 +14,9 @@
 | `GetElement` | `Element GetElement(string id)` |
 | `GetLine` | `Line GetLine(int index)` |
 | `GetNotes` | `Note[] GetNotes()` |
+| `Pause` | `void Pause()` |
 | `ReplaceBlock` | `void ReplaceBlock(Block target, Block replacement)` |
+| `Resume` | `void Resume()` |
 
 ### `Line`
 
@@ -134,8 +136,6 @@
 
 | 成员 | 补全签名 |
 | --- | --- |
-| `Pause` | `void Pause()` |
-| `Resume` | `void Resume()` |
 | `SeekBeat` | `void SeekBeat(double beat)` |
 | `SeekSeconds` | `void SeekSeconds(double seconds)` |
 
