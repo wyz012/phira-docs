@@ -2,7 +2,7 @@
 
 PCS 使用区分大小写的标识符。一个源文件可以包含多个类型和具名按钮处理块。文件头处理顺序、权限和条件分支见[预处理指令](preprocessing.md)。下面按写代码时出现的位置列出语法。
 
-**版本差异。** 本轮 Windows 编辑器的流程图解析器可直接读取 `#request Permission.File`。含 `#if`、`#load_order` 的原稿需要支持对应预处理器的游戏构建；这个版本的流程图可能在指令行报错。请保留各分支的原稿。
+本页按支持精确分数和混合时间区间的 PCS V4 编写。使用较早的 Windows 开发包时，请先确认 Pezeditor 和 Phira-Pro 都支持所用语法。条件编译的原稿应保留各分支，运行实例使用选中分支的结果。
 
 ## 类型、字段、实例与方法
 
@@ -29,11 +29,11 @@ plugin Counter {
 | --- | --- |
 | 文件顶层 | `plugin T`、`line T`、`note T`、`noise T`、`block T` 后接花括号。T 是作者取的名字。类型名后可加 `when 表达式` 作为激活条件，例如 `note Pulse when active { property Interval active = beats(0, 8); }`。 |
 | 具名控件 | `Button X { override OnPress { … } }` 按布局 ID 绑定按钮，隐式提供事件参数 `e`。支持的手势、`DragAxis` 与触点快照见[按钮与拖动](touch.md)。 |
-| 类型字段 | `int count = 0;` 保存实例字段；`global int total = 0;` 声明共享字段。可在同一声明中写多个同类型名字，例如 `track float x = 0, y = 0;`。 |
+| 类型字段 | `int count = 0;` 保存实例字段。`global int total = 0;` 在本次运行中供同一声明类型的所有实例共享。可在同一声明中写多个同类型名字，例如 `track float x = 0, y = 0;`。 |
 | 编辑器输入 | `property T name = 默认值;` 提供实例可覆盖的输入；`track T name = 默认值;` 还可由参数轨道取样。实例配置用稳定 ID 关联值和轨道。 |
 | 顺序 | `override int Order = 10;` 给类型设置默认顺序。实例可单独指定 Order，文件还可指定 `#load_order`。同一事件内的排序见[加载顺序](preprocessing.md)。 |
 | 音符判定优先级 | 在 `note` 类型体内写 `override float JudgePriority = -0.5f;`。值越小越先匹配。默认 Drag/Hold 为 0，Tap/Flick 为 1。同音符多个处理器的顺序由 `Order` 控制。[比较、并列与触点传递](judgement.md) |
-| 普通方法 | `int Sum(int a, int b) { return a + b; }`。可写 `public`、`private` 修饰符。以 `void` 声明无返回值方法。 |
+| 普通方法 | `int Sum(int a, int b) { return a + b; }` 默认只供同一声明类型的代码调用，也可显式写 `private`。跨类型调用要求 `public`，并且调用方已持有有效的 PCS 行为实例引用。 |
 | 当前绑定音符 | 在已绑定的 `note` 行为方法中，`this` 是当前游戏 `Note`。可以写 `this.Width = 1.25;`，也可以赋给 `Note n`。[`this` 和音符绑定](note-selection.md#用-this-操作已经绑定的音符) |
 | 表达式方法 | `int Sum(int a, int b) => a + b;`；`void Say() => Log.Info("开始");`。箭头后有分号。 |
 | 定时与异步 | `at sec(2) override void Tick(TimerEvent e) { … }` 或 `at beat(8) override Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。可挂起的回调也可加 `async`，让同次派发的后续接收者等待本组。 |
@@ -47,9 +47,10 @@ plugin Counter {
 | --- | --- |
 | 基本值 | `int`、`float`、`double`、`bool`、`string`，布尔字面量为 `true`、`false`。用 `var x = expr;` 推断类型。 |
 | 数字 | 十进制整数、小数、指数。可写 `48_000`、`0.125_000f`、`1e1_0d`。下划线两侧须为同一部分的数字。后缀 `f` 或 `d` 指定浮点类型。 |
-| 空值、数组、泛型 | `int? n = null;`、`int[] xs = [1, 2, 3];`、`xs[0]`、`Selector<Line>`。希望以后给空变量赋具体类型时应明确写 `T?`。 |
+| 分数与整数 | `var p = 2/3;` 得到精确分数。分数或浮点数进入 `int` 位置时按最近整数取整，恰半远离零。例子见[分数拍、秒与定时](time.md)。 |
+| 空值、数组、泛型 | `int? n = null;`、`int[] xs = [1, 2, 3];`、`xs[0]`、`Selector<Line>`。强类型数组在初始化、经别名或参数写入时都检查元素类型；`xs[0] = "门";` 会在写入处报错。可空变量用 `T?` 指明类型。 |
 | 字符串 | 使用双引号，支持 `\n`、`\"`、`\\` 等转义。插值写 `"第 {i} 个"`，字面花括号写 `{{`、`}}`。文件读入的原文与源码字符串的转义层级见 [JSON](json.md)。 |
-| 时间与几何 | `beat(4)`、`sec(2.5)`、`beats(0, 8)`、`seconds(1, 2)`、`vec2(x, y)`。区间成员写 `Time.Now in beats(0, 8)`，其右端点排除。 |
+| 时间与几何 | `beat(2/3)` 是拍时间点，`second(2.5)` 和 `sec(2.5)` 都是秒时间点。区间可混用端点单位，例如 `Time.Now in seconds(beat(6), 8)`。右端点排除。向量用 `vec2(x, y)`。 |
 | 正则 | 操作数位置的 `/^Main_/i` 是正则，表达式中 `a / b` 是除法。可用 `i`、`m`、`s`，同一标志只能出现一次。 |
 | 注释、命名 | `// 单行` 和 `/* 多行 */`。名字可用字母、下划线和受支持的中文，后续可含数字。保留字 `in` 不能作循环变量，`index` 可以。 |
 
@@ -74,8 +75,8 @@ plugin Scan {
 | --- | --- |
 | 条件 | `if (a) { … } else if (b) { … } else { … }`。单条语句可省花括号，`else` 绑定最近的未配对 `if`。守卫可写 `if not (ready) return;`。 |
 | 循环 | `while (条件) { … }`、`while not (done) Step();`、`for (int i = 0; i < 4; i++) { … }`。循环内可用 `break;` 和 `continue;`。 |
-| 遍历 | `foreach (Note n in notes)`、`foreach (var n in notes)` 或 `foreach (n in notes)`；后两种等价。`foreach (int in in xs)` 报错。 |
-| 返回与作用域 | `return;`、`return expr;`；花括号引入语句块。`using (resource) { … }` 表示有作用域的资源使用，资源类型由宿主提供。 |
+| 遍历 | `foreach (Note n in notes)`、`foreach (var n in notes)` 或 `foreach (n in notes)`。后两种都按当前元素推断变量类型，在同步方法和可挂起通知里一致。变量名须避开保留字，例如 `in`、`Task`。 |
+| 返回与作用域 | `return;`、`return expr;`。花括号引入语句块，块内可以声明局部变量。当前 V4 对 `using` 语句给出语法诊断。 |
 | 写入 | `=`、`+=`、`-=`、`*=`、`/=`、`%=`、`??=`。目标可以是变量、可写成员或可写下标。`++x;`、`x++;`、`--x;`、`x--;` 用于语句和循环步进。 |
 
 ## 表达式与优先级
@@ -115,4 +116,4 @@ plugin Scan {
 - [完整回调签名与补全](callbacks.md) · [触点候选、判定覆写、立即结算与消费](judgement.md)
 - [按钮、当前触点与限轴拖动](touch.md) · [暂停菜单配置](pause-menu.md)
 - [文件权限与读写](files.md) · [JSON 解析、下标、空值与转换](json.md)
-- [宿主对象、时钟、控件、计分和资源](host.md) · [V4 成员与方法签名索引](members.md) · [V1 完整语法与对象 API](legacy.md)
+- [宿主对象、时钟、控件、计分和资源](host.md) · [V4 成员与方法签名索引](members.md) · [旧稿迁移](legacy.md)

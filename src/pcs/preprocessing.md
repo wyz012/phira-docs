@@ -33,6 +33,14 @@ plugin Intro {
 
 未选中分支的结构指令也必须配对和校验。孤立的 `#elif`、重复的 `#else`、`#else` 后的 `#elif`、跨文件闭合和缺少 `#endif` 都报错。
 
+一个文件可以在预处理后没有任何活动声明。未选中分支里的普通权限名如果拼错，编辑器会提示；启用该分支后，这个错误会阻止导出。高危权限的 `necessary` 限制在所有分支都要检查。
+
+### 权限提示
+
+普通申请写 `#request Permission.File`。如果拒绝会影响玩法，写 `#request necessary Permission.File`。玩家会在授权框看到影响提示，仍可拒绝并进入谱面。作者应在权限被拒时提供可继续游玩的流程。
+
+同一文件、同一活动分支路径上，每项权限只声明一次；多个文件的活动请求在谱面会话内合并。`Permission.ExecuteCode` 与 `Permission.ReflectCode` 只接受普通申请，授权需要两次确认，第二次至少间隔 5 秒。旧稿中的 `#announce necessary Permission.File` 改为 `#request necessary Permission.File`。
+
 ### 文件顺序和实例顺序
 
 文件头的 `#load_order N` 设置当前源文件的加载优先级。N 为十进制有符号 32 位整数，可写前导正负号，省略整条指令时为 0。每个文件最多一条活动声明，活动正文之后声明、超出范围、带下划线或分号都报错。

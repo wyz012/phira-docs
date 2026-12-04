@@ -86,4 +86,4 @@ Main.GetLine(0).GetNotes(Query((parent, n) => n.Time >= 12.0 && n.Time < 16.0))
 Main.GetLine(0).GetNotes(Query(parent => candidate.Time >= 12.0 && candidate.Time < 16.0))
 ```
 
-`Query.Time(startBeat, endBeat)` 按音符头部的拍数取左闭右开区间。谓词返回 `bool`，筛选中不能改音符、改 UI 或进入等待。配置为 `phira-cs4` 的谱面，请使用上面的 V4 绑定或遍历示例。V1 的属性事件、时间切片和对象 API 见 [V1 语言参考](legacy.md)。
+`Query.Time(startBeat, endBeat)` 在旧稿中按音符头部的拍数取左闭右开区间。现行 PCS 请使用上面的 V4 绑定或遍历示例。[旧稿迁移](legacy.md)

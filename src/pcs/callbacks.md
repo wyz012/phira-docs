@@ -28,6 +28,8 @@
 
 当前 Phira-Pro 向已启动的插件和已绑定的音符行为派发 `OnScriptRunStart`。插件还可用 `override EventFlow` 延续或停止插件的启动处理链。
 
+定时器按预定谱时派发。同一时刻用拍和秒声明的处理器归入同一批；`override async Task` 只让同批后续处理器等当前组。修饰符依次写 `override`、`async`、`Task`。可照着[两个同刻定时器的示例](time.md)观察日志顺序。
+
 旧名 `OnStart` 已退役。迁移时使用 `OnScriptRunStart`，覆写尾调用写为 `return base.OnScriptRunStart(e);`。
 
 玩家打开暂停菜单时触发一次 `OnPauseMenuEnter`。菜单显示期间，每个界面渲染帧触发一次 `InPauseMenu`，`e.Time.Seconds` 保持暂停时的谱面时间。继续、重开或返回会让原实例收到一次 `OnPauseMenuExit`。这三个菜单通知写作 `override void`。普通脚本任务在玩家打开原生菜单时挂起。`Main.Pause()` 只暂停谱面播放，脚本任务可继续。 [用脚本暂停谱面](session-pause.md)

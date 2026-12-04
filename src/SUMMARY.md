@@ -5,6 +5,7 @@
 - [PCS V4 脚本入门](pcs/index.md)
   - [用积木写谱面脚本](pcs/block-project.md)
   - [语法与消歧](pcs/language.md)
+  - [分数拍、秒与定时](pcs/time.md)
   - [V4 完整语法参考](pcs/reference.md)
   - [Note 音符筛选与绑定](pcs/note-selection.md)
   - [触点判定、结果覆写与消费](pcs/judgement.md)
@@ -19,6 +20,7 @@
   - [用脚本暂停谱面](pcs/session-pause.md)
   - [按钮、触点和限轴拖动](pcs/touch.md)
   - [控件显示层和噪域](pcs/display-layer.md)
+  - [旧稿迁移到现行 PCS](pcs/legacy.md)
 - [Pezeditor 制谱工作流](editor/workflow.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 

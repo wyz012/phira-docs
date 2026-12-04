@@ -124,7 +124,11 @@
 | `BaseSeconds` | `double BaseSeconds` |
 | `Now` | `ChartTime Now (只读)` |
 | `Seconds` | `double Seconds` |
-| `Sleep` | `Task Sleep(double seconds)` |
+| `SecondsAtBeat` | `double SecondsAtBeat(double beat)` |
+| `BeatAtSeconds` | `double BeatAtSeconds(double seconds)` |
+| `Sleep` | `Task Sleep(number seconds)` |
+
+按[分数拍、秒与定时](time.md)中的变速谱，`Time.SecondsAtBeat(6)` 得到 `4.0`，`Time.BeatAtSeconds(3)` 得到 `5.0`。
 
 ### `ChartTime`
 

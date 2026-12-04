@@ -2,6 +2,8 @@
 
 需要读写谱面目录时，在 V4 源码的类型声明之前写一行 `#request Permission.File`。大小写必须一致；同一文件只能声明一次，末尾不加分号。注释可以单独放在指令前，也可以用 `//` 放在行末。
 
+如果缺少文件访问会影响玩法，改写为 `#request necessary Permission.File`。玩家会看到相应提示，可选择拒绝并继续游玩。两种写法的声明位置和合并规则见[文件头权限](preprocessing.md)。
+
 ```pcs
 #request Permission.File
 plugin Reader {

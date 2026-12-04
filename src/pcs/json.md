@@ -44,6 +44,24 @@ plugin Story {
 
 对象和数组都是深只读快照，包括通过别名取到的子对象。赋给 `JsonObject`、`object` 或 `var` 会保留节点。赋给具体类型、作为具有具体类型的实参或从有返回类型的方法返回时会检查转换。把 JSON 字符串 `"3"` 赋给 `int` 会产生类型错误。
 
+## 在条件中比较字段
+
+对已获文件授权的脚本，下面的条件会记录「节拍器已启用」。下标仍返回节点，`==` 和 `!=` 会按另一侧标量的类型读取它。把节点写在右侧也适用。
+
+```pcs
+#request Permission.File
+plugin Options {
+    override void OnChartLoad(RunEvent e) {
+        JsonObject cfg = Json.Parse("{{\"enabled\":true,\"label\":\"3\"}}");
+        if (cfg["enabled"] == true && "3" == cfg["label"]) {
+            Log.Info("节拍器已启用");
+        }
+    }
+}
+```
+
+如果把第二个比较写成 `3 == cfg["label"]`，游戏会在比较处报告 `$.label` 需要 `int`，实际为 `string`。检查键是否存在请用 `ContainsKey`，检查存在的字段是否为 JSON 空值可用 `== null`。
+
 ## 输入错误与边界
 
 根值必须是对象，空对象 `{}` 合法。解析消耗完整输入，接受 JSON 空白，拒绝尾随正文、尾逗号、注释和重复键。键在 JSON 转义解码后比较，例如 `"a"` 和 `"\u0061"` 是同一个键。遇到错误，整次调用失败。JSON 文本语法依据 [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)。
