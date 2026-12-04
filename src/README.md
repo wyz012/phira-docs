@@ -1,6 +1,6 @@
 # Pezeditor 与 Phira 文档
 
-第一次为谱面编写脚本，可以从[第一个 PCS 回调](pcs/index.md)开始。要上传谱面、同步版本或邀请他人一起制谱，请看[编辑器工作流](editor/workflow.md)。
+第一次制谱，请从[Pezeditor 使用指南](editor/workflow.md)开始。可以跟着图解导入音乐、放置音符、制作判定线运动，再导出第一份谱包。想在谱面中加入交互，可以从[第一个 PCS 回调](pcs/index.md)开始。
 
 本站在 TeamFlos 的 [Phira-Docs](https://github.com/TeamFlos/phira-docs) 上增补了 PCS 和 Pezeditor 章节，并调整了首页及目录。原文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。Phira 原版文档也提供[英文版](https://teamflos.github.io/phira-docs/en/)。
 

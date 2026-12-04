@@ -21,7 +21,12 @@
   - [按钮、触点和限轴拖动](pcs/touch.md)
   - [控件显示层和噪域](pcs/display-layer.md)
   - [旧稿迁移到现行 PCS](pcs/legacy.md)
-- [Pezeditor 制谱工作流](editor/workflow.md)
+- [Pezeditor 使用指南](editor/workflow.md)
+  - [建立项目与校准音乐](editor/projects.md)
+  - [音符、判定线与事件](editor/charting.md)
+  - [噪域、Shader、BGA 与素材](editor/effects.md)
+  - [保存、备份与导出](editor/export.md)
+  - [本地预览、Phira-Pro 试玩与排错](editor/playtest.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 
 - [资源包](respack/index.md)
