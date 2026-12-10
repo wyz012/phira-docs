@@ -8,6 +8,7 @@
   - [噪域、Shader、BGA 与素材](editor/effects.md)
   - [保存、备份与导出](editor/export.md)
   - [本地预览、Phira-Pro 试玩与排错](editor/playtest.md)
+  - [脚本预览与权限](editor/script-preview.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 
 - [PCS V4 脚本入门](pcs/index.md)
