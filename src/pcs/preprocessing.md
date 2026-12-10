@@ -37,7 +37,7 @@ plugin Intro {
 
 ### 权限提示
 
-普通申请写 `#request Permission.File`。如果拒绝会影响玩法，写 `#request necessary Permission.File`。玩家会在授权框看到影响提示，仍可拒绝并进入谱面。指令独占一行，以空格或 Tab 分隔，区分大小写，可在末尾加 `//` 注释。玩家批准后，相应能力才可用于当前谱面。
+普通申请写 `#request Permission.File`。如果拒绝会影响玩法，写 `#request necessary Permission.File`。在已发布的 Windows Phira-Pro `2026.12.04-alpha.6` 中，授权框会提示功能可能受到影响，玩家拒绝必要权限后仍可继续游玩。使用其他构建时，以该版本的授权界面和说明为准。指令独占一行，以空格或 Tab 分隔，区分大小写，可在末尾加 `//` 注释。玩家批准后，相应能力才可用于当前谱面。
 
 同一文件、同一活动分支路径上，每项权限只声明一次；加载器在谱面会话内合并活动请求。`Permission.ExecuteCode` 与 `Permission.ReflectCode` 仅可用普通申请。配套构建支持相应能力时，玩家需两次确认，第二次至少间隔 5 秒。旧指令的替换见[旧稿迁移](legacy.md)。
 
