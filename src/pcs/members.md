@@ -24,14 +24,17 @@
 | --- | --- |
 | `FragmentShader` | `string FragmentShader` |
 | `GetNotes` | `Note[] GetNotes()` |
+| `Rotation` | `double Rotation` |
 | `SetShaderUniform` | `void SetShaderUniform(string name, double value)` |
 | 同名重载 | `void SetShaderUniform(string name, Vec2 value)` |
 | 同名重载 | `void SetShaderUniform(string name, double[] rgba)` |
+| `WorldRotation` | `double WorldRotation (只读)` |
 
 ### `Note`
 
 | 成员 | 补全签名 |
 | --- | --- |
+| `Above` | `bool Above` |
 | `EndTime` | `double EndTime (只读)` |
 | `FragmentShader` | `string FragmentShader` |
 | `Height` | `double Height` |
@@ -56,9 +59,13 @@
 
 | 成员 | 补全签名 |
 | --- | --- |
+| `EndBeat` | `double EndBeat (只读)` |
 | `GetLines` | `Line[] GetLines()` |
 | `GetNoises` | `NoiseArea[] GetNoises()` |
 | `GetNotes` | `Note[] GetNotes()` |
+| `Id` | `string Id (只读)` |
+| `Name` | `string Name (只读)` |
+| `StartBeat` | `double StartBeat (只读)` |
 
 ### `Element`
 
@@ -192,6 +199,30 @@
 | 成员 | 补全签名 |
 | --- | --- |
 | `Time` | `ChartTime Time (只读)` |
+
+### `BeatEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `FirstBeat` | `int FirstBeat (只读)` |
+| `LastBeat` | `int LastBeat (只读)` |
+| `Time` | `ChartTime Time (只读)` |
+
+### `SeekEvent`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `From` | `ChartTime From (只读)` |
+| `Time` | `ChartTime Time (只读)` |
+| `To` | `ChartTime To (只读)` |
+
+### `BroadcastDetails`
+
+| 成员 | 补全签名 |
+| --- | --- |
+| `Data` | `object Data (只读)` |
+| `Name` | `string Name (只读)` |
+| `SenderId` | `string SenderId (只读)` |
 
 ### `Log`
 

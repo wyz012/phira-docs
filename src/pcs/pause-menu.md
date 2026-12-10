@@ -16,3 +16,5 @@ V4 配置使用可选的 `pauseMenu.components` 数组，数组列出实际存�
 ```
 
 示例移除了原退出按钮。游戏会在左上角放置一个小型备用退出图标，第一次点按提示确认，再点一次才退出。修改原退出按钮的动作、位置或文字也会启用这个备用入口。它由游戏管理，作者不能移除或覆盖。重开和继续沿用当前游戏模式的可用条件。
+
+继续、重开和退出的原生 ID 分别是 `pause/continue`、`pause/restart`、`pause/back`。可以用 `UI.Get(id)` 查询实际按钮的 `Id`、`Visible`、`Enabled` 与 `Focused`。文件权限、脚本开关和备用退出分别使用宿主保留的 `pause/file-permission`、`pause/script-toggle`、`pause/fallback-back`，由游戏管理。加入自己的按钮后，可按 Tab 或方向键逐项选择、用 Enter 确认，再用触摸复查动作。[暂停回调](callbacks.md#加载谱面与暂停菜单)

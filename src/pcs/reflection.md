@@ -1,6 +1,6 @@
 # PCS Traverse 与调用补丁
 
-当前 PCS 源码无需版本行。旧有的 `#version 4.1` 按同一语法读取。`#request` 和条件编译指令放在文件头，条件块在 `#Patches` 和类型声明前闭合。
+`Traverse` 用运行时名字访问公开属性，`#Patches` 为公开调用添加前置或后置处理。两者依赖目标构建的公开清单和玩家批准。本页说明随配套 Windows 构建验证过的本地游玩行为。源码头的声明与条件顺序见[预处理指令](preprocessing.md#文件头先处理)。
 
 ## Traverse 操作
 
@@ -63,9 +63,4 @@ Prefix 按 `Order`、`#load_order`、注册顺序执行。Postfix 逆序执行�
 
 ## 退役写法
 
-- `Reflection.HasMember/GetMember/SetMember` 分别改为 `Traverse.Create(target).Property(name).Exists()/GetValue()/SetValue(value)`。
-- `OnStart` 和 `base.OnStart(e)` 改为 `OnScriptRunStart` 和 `base.OnScriptRunStart(e)`。`OnNoteJudged` 旧回调名改为 `OnJudged`。
-- JSON 使用 `JsonObject`。旧 `Dictionary<object>` JSON 别名已退役。
-- V1 的 `Plugin`、旧事件属性和 `phira-cs1` 清单已退役。`#version 1` 无法启用它们。
-
-此开发版的 Play 验收使用本地 GameScene，远程 V4 授权仍未开放。
+从旧版 `Reflection`、事件名和语法迁移时，查[旧稿迁移表](legacy.md)。反射与补丁使用本地 Phira-Pro 试玩验证。[Phira-Pro 本地试玩入口](../editor/playtest.md#把第一份-pez-导入-phira-pro)

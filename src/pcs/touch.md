@@ -1,8 +1,10 @@
 # 按钮、触点和限轴拖动
 
-在 V4 源码顶层写 `Button X` 可给 ID 为 `X` 的按钮声明事件。游戏优先使用布局中已有的同名按钮；缺少时生成按钮，文字取自 ID。同名布局组件若为其他类型，加载时报错。
+在 V4 源码顶层写 `Button X` 可给 ID 为 `X` 的按钮声明事件。游戏优先使用布局中已有的同名按钮；缺少时生成按钮，文字取自 ID。同名布局组件若为其他类型，加载时报错。声明 `Permission.UI`，在游戏中批准后检查控件。
 
 ```pcs
+#request Permission.UI
+
 Button X {
     DragAxis = DragAxis.X;
     override OnPress {
@@ -44,4 +46,4 @@ plugin Fingers {
 
 宿主暂停菜单有独立的组件配置与备用退出规则。[编辑暂停菜单](pause-menu.md)
 
-噪域只阻挡谱面输入。它下面的控件仍能接收触点，已经开始的拖动会留在原控件上。 [控件显示层和噪域](display-layer.md)
+遮挡、层顺序和拖动期间的事件归属见[控件显示层与噪域](display-layer.md)。

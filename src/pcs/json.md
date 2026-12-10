@@ -1,6 +1,6 @@
 # 读取 JSON 对象
 
-PCS V4 的 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。**每次下标访问也返回一个 `JsonObject` 节点**，无论节点装的是对象、数组、字符串、数字、布尔值还是空值。可以先连续取下标，再由接收变量、参数或返回值的类型决定如何转换。旧的 `Dictionary<object>` JSON 别名已退役，请使用 `JsonObject`。调用前必须在活动源码头声明 `#request Permission.File`，并由玩家批准当前谱面版本。内联字符串和从文件读取的文本使用相同的权限检查。从谱面目录读取时，将 `File.ReadText` 的结果传给它。
+`Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。**每次下标访问也返回一个 `JsonObject` 节点**，无论节点装的是对象、数组、字符串、数字、布尔值还是空值。可以先连续取下标，再由接收变量、参数或返回值的类型决定如何转换。内联和文件读取都需要声明 `#request Permission.File` 并由玩家批准当前谱面版本。[授权、路径和撤销](files.md)
 
 假设谱面内的 `story/intro.json` 内容如下：
 
@@ -66,8 +66,6 @@ plugin Options {
 
 根值必须是对象，空对象 `{}` 合法。解析消耗完整输入，接受 JSON 空白，拒绝尾随正文、尾逗号、注释和重复键。键在 JSON 转义解码后比较，例如 `"a"` 和 `"\u0061"` 是同一个键。遇到错误，整次调用失败。JSON 文本语法依据 [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)。
 
-每次解析最多接受 1 MiB 的 UTF-8 输入、32 层容器、16,384 个值。根对象计作第一层和第一个值；键名不占值数。`Json.Parse` 和 `File.ReadText` 都检查文件权限。未授权时先报告权限错误，正文不会进入 JSON 解析器。[谱面文件权限](files.md)
-
-该接口属于 PCS V4 新增功能。先前发布的文件权限版 Windows 便携包早于此接口。
+每次解析最多接受 1 MiB 的 UTF-8 输入、32 层容器、16,384 个值。根对象计作第一层和第一个值；键名不占值数。权限检查通过后才会解析正文。使用旧谱中的 `Dictionary<object>` 时，按[旧稿迁移](legacy.md)改为 `JsonObject`。
 
 例如，`int name = intro["chapters"][0]["name"];` 读取到了字符串「序章」。Phira-Pro 的转换诊断应给出当前脚本方法或源码位置、JSON 路径 `$.chapters[0].name`、期望类型 `int` 和实际类型 `string`。缺键和越界分别报告查找失败的位置。

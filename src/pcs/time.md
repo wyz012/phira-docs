@@ -59,4 +59,4 @@ plugin Together {
 
 普通 `override Task` 只让 A 的后半段等待，日志顺序是 **A1 → B1 → A2**。把 A 的声明改为 `at beat(2) override async Task A(TimerEvent e)`，同刻后续的 B 会等 A 完成，顺序变为 **A1 → A2 → B1**。两种写法都能使用 `await`。等待期间音乐继续，其他预定时刻的定时器仍可派发。
 
-一帧跨过多个定时点时，游戏按预定谱时从早到晚补发。用拍和秒分别声明的定时器，换算后同刻就归入同批。回调签名和实例顺序见[回调表](callbacks.md)与[加载顺序](preprocessing.md)。
+拍与秒的显式换算见 [`Time` 成员](members.md#time)，整拍和跳转通知分别见 [`OnBeat` 与 `OnSeeked`](callbacks.md#整拍跳转与广播)。同刻分批和排序见[回调等待规则](callbacks.md#同次派发和等待)。

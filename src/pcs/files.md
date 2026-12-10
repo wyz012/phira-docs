@@ -1,8 +1,6 @@
 # 谱面文件权限
 
-需要读写谱面目录时，在 V4 源码的类型声明之前写一行 `#request Permission.File`。大小写必须一致；同一文件只能声明一次，末尾不加分号。注释可以单独放在指令前，也可以用 `//` 放在行末。
-
-如果缺少文件访问会影响玩法，改写为 `#request necessary Permission.File`。玩家会看到相应提示，可选择拒绝并继续游玩。两种写法的声明位置和合并规则见[文件头权限](preprocessing.md)。
+要读写谱面目录，在源码头声明 `#request Permission.File`，并由玩家在 Phira-Pro 原生界面批准。希望提示拒绝后可能缺少谱面功能时，可用[必要权限写法](preprocessing.md#权限提示)。
 
 ```pcs
 #request Permission.File
@@ -15,12 +13,7 @@ plugin Reader {
 }
 ```
 
-| 接口 | 用途 |
-| --- | --- |
-| `File.Exists(path)` | 检查谱面内的相对路径，返回布尔值。 |
-| `File.List(path)` | 列出目录的直接子项。传 `""` 列根目录，目录项以 `/` 结尾。 |
-| `File.ReadText(path)`、`File.WriteText(path, text)` | 读取或写入文本。 |
-| `File.ReadBase64(path)`、`File.WriteBase64(path, base64)` | 以 Base64 字符串交换二进制文件内容。 |
+完整参数及返回值见 [`File` 方法签名](members.md#file)。列目录时传 `""` 列根目录，结果只含直接子项，目录项末尾带 `/`。二进制内容经 Base64 字符串交换。
 
 使用 `story/intro.txt` 这类相对路径。权限以当前谱面为根，包括其子目录；绝对路径、逃逸根目录的路径和指向外部的链接都越界。运行端需要支持该权限并获得谱面授权。请在支持此扩展的开发版本中使用。
 
@@ -28,4 +21,8 @@ plugin Reader {
 
 单次读写上限为 1 MiB，每次列目录最多返回 4096 项。要浏览子目录，请把子目录的相对路径传给 `File.List`。
 
-如果文件保存的是 JSON 对象，可以用 `Json.Parse(File.ReadText(path))` 读取字段和嵌套数组。即使传入脚本内已有的字符串，`Json.Parse` 也需要当前谱面的文件权限。[读取 JSON 对象](json.md)
+## 重新授权与撤销
+
+在 Phira-Pro 暂停菜单的「谱面文件权限」可查看当前版本并撤销或重新批准。此入口由宿主保留。在等待中恢复的任务会以当前授权调用。撤销后，后续文件和 JSON 调用，以及已取 `JsonObject` 节点的读取和转换都会重新检查。已读出的普通值与之前完成的写入会保留，尚未提交的写入不能落盘。
+
+文件保存的是 JSON 对象时，使用 [`Json.Parse(File.ReadText(path))`](json.md) 读取字段和数组。解析内联字符串同样需要当前谱面的文件权限。

@@ -32,6 +32,8 @@ note WatchChord {
 在已绑定的 `note` 行为方法里，`this` 是当前这颗音符的 `Note` 句柄。绑定选中多颗音符时，每颗音符有自己的行为实例和 `this`。在 Pezeditor 输入 `this.` 可补全 `Width`、`SourceIndex`、`ResolveNow(...)` 等成员。
 
 ```pcs
+#request Permission.Score
+
 note FocusNote {
     override void OnScriptRunStart(RunEvent e) {
         this.Width = 1.25;
@@ -65,7 +67,7 @@ plugin WidenPhrase {
 }
 ```
 
-`n.Time`、`n.EndTime` 是当时的头尾谱面秒。要选特定源对象，可比较 `n.SourceLine` 与 `n.SourceIndex`。即使对象后来脱离父线，它仍保留源编号，用全谱枚举可以继续找到它。需要从插件动态订阅时，调用 `n.HookJudged("AfterHit")`，并在**同一实例**声明 `void AfterHit(JudgedEvent e)`。重复登记同一音符、实例、方法会返回 `false`。重开或跳转后需要为新一轮运行重新登记。
+`n.Time`、`n.EndTime` 是当时的头尾谱面秒。要选特定源对象，可比较 `n.SourceLine` 与 `n.SourceIndex`。即使对象后来脱离父线，它仍保留源编号，用全谱枚举可以继续找到它。需要从插件动态订阅时，调用 `n.HookJudged("AfterHit")`，并在**同一实例**声明 `override void AfterHit(JudgedEvent e)`。重复登记同一音符、实例、方法会返回 `false`。重开或跳转后需要重新登记。处理方法取得的是[判定结果快照](members.md#judgedevent)。
 
 ## 复用一组源音符（V4）
 
@@ -79,11 +81,4 @@ plugin WidenPhrase {
 
 ## 旧 PCS V1 的 Query 谓词
 
-在 V1 方法中，`Line.GetNotes(Query(...))` 的双参数依次是父线、候选音符。单参数形式绑定父线，当前音符使用只读名字 `candidate`。下面是等价的两种写法。
-
-```text
-Main.GetLine(0).GetNotes(Query((parent, n) => n.Time >= 12.0 && n.Time < 16.0))
-Main.GetLine(0).GetNotes(Query(parent => candidate.Time >= 12.0 && candidate.Time < 16.0))
-```
-
-`Query.Time(startBeat, endBeat)` 在旧稿中按音符头部的拍数取左闭右开区间。现行 PCS 请使用上面的 V4 绑定或遍历示例。[旧稿迁移](legacy.md)
+历史 `Query` 示例和迁移方法见[旧稿迁移](legacy.md#旧-pcs-v1-的-query-谓词)。

@@ -1,6 +1,6 @@
 # 条件编译、加载顺序与覆写
 
-本页是新版 PCS V4 的语言规范。2026-11-27 已归档的文件权限版早于本规范。此前版本已经支持 `#request Permission.File`、实例 `Order` 以及 `OnJudge` 的尾部委托语法。
+文件头控制生效的权限、加载顺序与源码分支。本页定义指令和委托规则。Pezeditor 目前为一张谱保存一份 PCS 源码；下文同时给出 V4 文件加载器与历史 `scripts[]` 清单的兼容规则。
 
 ## 文件头先处理
 
@@ -37,9 +37,19 @@ plugin Intro {
 
 ### 权限提示
 
-普通申请写 `#request Permission.File`。如果拒绝会影响玩法，写 `#request necessary Permission.File`。玩家会在授权框看到影响提示，仍可拒绝并进入谱面。作者应在权限被拒时提供可继续游玩的流程。
+普通申请写 `#request Permission.File`。如果拒绝会影响玩法，写 `#request necessary Permission.File`。玩家会在授权框看到影响提示，仍可拒绝并进入谱面。指令独占一行，以空格或 Tab 分隔，区分大小写，可在末尾加 `//` 注释。玩家批准后，相应能力才可用于当前谱面。
 
-同一文件、同一活动分支路径上，每项权限只声明一次；多个文件的活动请求在谱面会话内合并。`Permission.ExecuteCode` 与 `Permission.ReflectCode` 只接受普通申请，授权需要两次确认，第二次至少间隔 5 秒。旧稿中的 `#announce necessary Permission.File` 改为 `#request necessary Permission.File`。
+同一文件、同一活动分支路径上，每项权限只声明一次；加载器在谱面会话内合并活动请求。`Permission.ExecuteCode` 与 `Permission.ReflectCode` 仅可用普通申请。配套构建支持相应能力时，玩家需两次确认，第二次至少间隔 5 秒。旧指令的替换见[旧稿迁移](legacy.md)。
+
+| 权限 | 涉及的能力 |
+| --- | --- |
+| `Permission.File` | [谱面文件](files.md)与 [JSON 解析](json.md)。 |
+| `Permission.UI` | 创建和修改[谱面控件](touch.md)。 |
+| `Permission.SystemUI` | 修改宿主允许自定义的系统控件与绑定。 |
+| `Permission.Score` | 修改统计、[覆写判定](judgement.md)等涉及计分的操作。 |
+| `Permission.Autoplay` | 在游戏模式和开局条件允许时切换自动演奏。[播放与计分](host.md#时钟播放计分) |
+| `Permission.ReflectCode` | 通过公开清单使用 [Traverse 和调用补丁](reflection.md)。 |
+| `Permission.ExecuteCode` | 文件头登记的受限代码执行权限。能否运行由配套游戏构建决定。 |
 
 ### 文件顺序和实例顺序
 
@@ -57,4 +67,4 @@ plugin Intro {
 
 对于判定覆写，写 `return base.OnJudge(ctx);` 可委托到下一判定处理者，链末调用游戏基础判定。已自行决定结果的路径可以直接返回合法结果。每条委托路径都必须以直接返回结束，最多调用一次，并传入当前方法未经重新赋值的原形参。错名、传其他事件、保存委托结果后继续执行、在普通方法中调用 `base` 均报错。形参名可由作者选择。
 
-普通 `override void` 通知按顺序派发。可挂起的通知和计时器还可以用 `override Task` 或 `override async Task` 选择同次派发的等待方式。 [回调表](callbacks.md)
+通知与计时器何时可挂起，见[回调表](callbacks.md#同次派发和等待)。

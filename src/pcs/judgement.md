@@ -2,7 +2,7 @@
 
 **选中一个音符、结算这个音符、消耗当前触点，是三件独立的事。** 把 `OnJudge` 写在 `note` 行为中，再把行为[绑定到目标音符](note-selection.md)。普通插件也可以用有效的 Note 句柄提交结果。下表是这一版的作者接口。
 
-使用含本轮功能的 Phira-Pro，在普通游戏（Normal/NoRetry）中启用实验性 V4。Pezeditor 本地预览不执行谱面判定脚本。自动播放的常规命中使用原生流程；显式调用 Note 方法仍按下表的安全点提交。
+在支持该功能的 Phira-Pro 中启用实验性 V4，用本地普通或无重试模式试玩。要让 `OnJudge`、`JudgePriority` 和主动结算生效，源码头声明 `#request Permission.Score`，并让玩家在原生界面批准。[文件头权限](preprocessing.md#权限提示) 自动播放的常规命中使用原生流程；显式调用 Note 方法仍按下表的安全点提交。
 
 在已绑定的 `note` 行为中，`this` 指向当前音符。在 `OnJudge` 中可以用 `this.Width` 或 `ctx.Note.Width` 访问同一属性，判定决策和触点控制仍使用 `ctx`。[当前绑定音符的示例](note-selection.md#用-this-操作已经绑定的音符)
 
@@ -27,6 +27,8 @@
 Drag 和 Hold 默认是 `0`，Tap 是 `1`，Flick 在可参与的匹配阶段默认也是 `1`。只在同一输入阶段有资格竞争的候选之间比较数值。例如，一次点按同时能命中 Hold 和 Tap，默认先试 Hold。单纯按住不动不会因为把 Flick 设成负数就变成一次划动。
 
 ```pcs
+#request Permission.Score
+
 note EarlierTap {
     override float JudgePriority = -0.5f;
     override JudgeDecision OnJudge(JudgeContext ctx) {
@@ -72,6 +74,8 @@ note EarlierTap {
 以下处理器只绑定给想允许共享触点的音符。它决定当前结果，保留触点继续尝试后面候选的机会。
 
 ```pcs
+#request Permission.Score
+
 note ShareContact {
     override JudgeDecision OnJudge(JudgeContext ctx) {
         if (ctx.Point == null) return base.OnJudge(ctx);
@@ -83,6 +87,8 @@ note ShareContact {
 以下写法标记点击已用，并立即结算当前音符，允许这根手指继续滑动。将 `ctx.Consume();` 换成 `ctx.Dispose();` 就能屏蔽这次接触剩余的全部玩法判定。若要把点击用掉并跳过当前音符，可以在 `ctx.Consume();` 后返回 `ctx.Reject()`。
 
 ```pcs
+#request Permission.Score
+
 note ClickOnly {
     override JudgeDecision OnJudge(JudgeContext ctx) {
         if (ctx.Point == null) return base.OnJudge(ctx);
@@ -95,6 +101,8 @@ note ClickOnly {
 在定时器或其他方法中，直接操作已经取得的 Note。例如下面的例子只选择源线 0 的第一个源音符。调用的是 `void` 方法，不需要伪造 `JudgeContext`。
 
 ```pcs
+#request Permission.Score
+
 plugin ScheduledResult {
     at beat(2) override void SetResult(TimerEvent e) {
         foreach (Note n in Main.GetLine(0).GetNotes()) {
