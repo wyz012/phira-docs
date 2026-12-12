@@ -41,6 +41,24 @@ plugin Counter {
 
 定义类型后，在工作台「实例和输入」创建启动实例或绑定已有对象。脚本中的对象创建、添加与绑定写法也能形成语法树，例如 `new T { power = 2 }`、`Main.Add(obj)`、`Main.Create(T { power }, order = 2)`、`Main.Bind<T>(target, power = 2)`。具体宿主须实现相应类型与调用，核对方法见[运行接口](host.md)。
 
+## 内联 Rust 回调
+
+在支持 Rust 回调的 Windows 编辑器和游玩端中，将 `unsafe void OnBeat()` 或 `unsafe void OnUpdate()` 直接写在 `plugin WasmProbe` 内。使用空括号和花括号函数体，文件头声明 `#request Permission.ExecuteCode`。同一个触发时机只写一次。旧稿里的 `Probe` 对应 `OnBeat`，`Frame` 对应 `OnUpdate`。
+
+```pcs
+#request Permission.ExecuteCode
+plugin WasmProbe {
+    unsafe void OnBeat() {
+        let label = r#"节拍 {已到}"#;
+        pcs_call("Log.Info", &[PcsValue::String(label.into())]);
+    }
+}
+```
+
+函数体可以包含嵌套块。Rust 字符串、字符和注释里的花括号属于其内容。`#request` 和条件指令写在 PCS 文件头。要写定时、异步、带参或广播处理器，使用对应的普通 PCS 回调。旧稿中同时写了帧或节拍回调和 `unsafe void OnBroadcast()` 时，编辑器会提示 Rust 广播回调不会执行。
+
+批准「运行代码」以后，脚本调用仍由游玩端检查。需要独立权限的操作，例如改判音符，还要批准对应权限。打开另一首谱后，从那一首谱重新获取音符等对象。Phira-Pro Android `2026.12.12-alpha.8` 支持普通 PCS，使用内联 Rust 的谱面可在 Windows Pezeditor 的脚本预览中检查。[在工作台检查错误与权限](../editor/script-preview.md)
+
 ## 值、字面量与类型写法
 
 | 类别 | 示例和规则 |
