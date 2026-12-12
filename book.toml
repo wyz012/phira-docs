@@ -7,6 +7,9 @@ title = "Pezeditor · Phira 文档"
 [build]
 extra-watch-dirs = ["po"]
 
+[output.html]
+additional-js = ["search-zh.js"]
+
 [output.html.fold]
 enable = true    # whether or not to enable section folding
 level = 1         # the depth to start folding
