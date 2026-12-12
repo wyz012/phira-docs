@@ -59,6 +59,43 @@ plugin WasmProbe {
 
 批准「运行代码」以后，脚本调用仍由游玩端检查。需要独立权限的操作，例如改判音符，还要批准对应权限。打开另一首谱后，从那一首谱重新获取音符等对象。Phira-Pro Android `2026.12.12-alpha.8` 支持普通 PCS，使用内联 Rust 的谱面可在 Windows Pezeditor 的脚本预览中检查。[在工作台检查错误与权限](../editor/script-preview.md)
 
+### 在 Rust 回调中调用 PCS
+
+以下例子用于 Windows Pezeditor 的脚本预览。将 `WasmProbe` 加入启动实例，批准「运行代码」，在至少有一颗音符的谱面上运行。当列表里第一颗音符的源编号是 0 时，每拍会在日志里写出 `first-note`。每次回调都从当前谱面取对象。
+
+```pcs
+#request Permission.ExecuteCode
+plugin WasmProbe {
+    int Difference(int x, int y) { return x - y; }
+    unsafe void OnBeat() {
+        let notes = pcs_call("Main.GetNotes", &[]);
+        let first = pcs_index(&notes, PcsValue::Int(0));
+        let index = pcs_get_on(&first, "SourceIndex");
+        let delta = pcs_call_named("this.Difference", &[
+            (Some("y"), PcsValue::Int(3)),
+            (Some("x"), PcsValue::Int(8))
+        ]);
+        if let (PcsValue::Int(0), PcsValue::Int(5)) = (index, delta) {
+            pcs_call("Log.Info", &[PcsValue::String("first-note".into())]);
+        }
+    }
+}
+```
+
+| 要做的事 | Rust 函数体内的写法 |
+| --- | --- |
+| 调用全局函数或选择重载 | `pcs_call("Sin", &[PcsValue::Int(30)])` 使用角度。传弧度时再给第二个参数 `PcsValue::Bool(true)`。 |
+| 调用本实例的同步方法 | `pcs_call("Difference", &[PcsValue::Int(9), PcsValue::Int(4)])` 返回整数 5。上例用参数名调整了传入顺序。 |
+| 调用对象的方法 | 先用 `let line = pcs_call("Main.GetLine", &[PcsValue::Int(0)]);` 取第一条判定线，再用 `pcs_call_on(&line, "GetNotes", &[])` 取这条线的音符。 |
+| 指定判定结果 | `let grade = pcs_get("JudgeResult.Perfect");` 取枚举值。`pcs_call_on(&first, "ResolveNow", &[grade]);` 会改判，需要另行声明并批准 `Permission.Score`。 |
+| 运行独立 PCS 模块 | `pcs_code(r#"plugin Module { void Run() { Log.Info("ok"); } }"#);` 只接受预先检查的源码字面量。 |
+
+**要等待结果时**，把 `await Time.Sleep(...)` 或 `await BroadcastAndWait(...)` 写在允许等待的普通 PCS 回调或 `async Task` 函数中。同步 Rust 回调可以用 `pcs_call("Broadcast", …)` 发送消息，接收者稍后执行。见[广播的派发顺序](host.md#实例间广播)。
+
+**要处理当前触点时**，只有音符的 [`OnJudge` 判定回调](judgement.md) 能拿到这次判定的 `JudgeContext`。它的 `Resolve`、`ResolveNow`、`Consume`、`ConsumeHold`、`Dispose` 和 `Reject` 都依赖这次判定。上表使用的是音符对象自身的 `ResolveNow`。
+
+**调用前检查权限和谱面资源**。读写文件和解析 JSON 需要 `Permission.File`，创建、删除控件或设置图片需要 `Permission.UI`，切换自动演奏需要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)需要 `Permission.ReflectCode`，替换谱面组件还需要 `Permission.Score`。编辑器的普通预览无法加载外部 Element 和 Block 资源。首次运行 Rust 需要编译，频繁执行的逻辑宜放在真正需要的时机，例如按拍更新时使用 `OnBeat`。
+
 ## 值、字面量与类型写法
 
 | 类别 | 示例和规则 |

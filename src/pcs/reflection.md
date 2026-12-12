@@ -4,6 +4,10 @@
 
 ## Traverse 操作
 
+用 `Traverse.Create(Main.GetLine(0))` 取得第一条线的 `Traverse` 对象，再调用它的 `Property("Rotation")` 取得 `TraverseProperty`。从 Windows Pezeditor Alpha.25 起，这两个结果可直接传给声明了对应参数类型的 PCS 函数。两种类型不能互换。
+
+在 [Rust 回调](reference.md#在-rust-回调中调用-pcs)中，先用 `pcs_call("Traverse.Create", &[line])` 取得对象，再用 `pcs_call_on(&view, "Property", &[PcsValue::String("Rotation".into())])` 选择属性，其中 `view` 是上一步的返回值。读取属性时对属性对象调用 `GetValue`。执行这些操作还须批准「运行代码」。
+
 先声明 `#request Permission.ReflectCode`。本地游玩时由玩家在 Phira-Pro 原生界面确认两次，两次之间至少等待 5 秒。拒绝、撤销或关闭脚本会阻止后续反射与补丁。
 
 | 签名 | 作用 |
