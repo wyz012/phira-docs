@@ -21,7 +21,23 @@
 
 预览中断时，可以重新点「运行草稿」。如果编辑器和预览程序同时异常退出，下次启动编辑器并使用脚本预览时，会尝试清理上次预览留下的临时文件。仍在运行的预览、无法确认归属的文件和保存的草稿都会保留。
 
-这项加速适用于 Windows 编辑器内的[内联 Rust 回调](../pcs/reference.md#内联-rust-回调)。Android Phira-Pro Alpha.11 支持普通 PCS，无法执行这些 Rust 回调。确认完整画面、声音和实际判定时，请在支持所用功能的 [Phira-Pro 中试玩](playtest.md)。使用 Element 或 Block 谱包的草稿也请在游戏里检查。
+这项加速适用于 Windows 编辑器内的[内联 Rust 回调](../pcs/reference.md#内联-rust-回调)。Android Phira-Pro Alpha.12 支持普通 PCS，无法执行这些 Rust 回调。确认完整画面、声音和实际判定时，请在支持所用功能的 [Phira-Pro 中试玩](playtest.md)。使用 Element 或 Block 谱包的草稿也请在游戏里检查。
+
+### 多条判定线和大量音符
+
+从 Windows Pezeditor `2026.12.12-alpha.28` 和 Android Phira-Pro `2026.12.12-alpha.12` 起，普通 PCS 直接查询音符数量或按下标取一颗音符时，可以省去构造整份音符列表的开销。只需要第 0 条线的第一颗音符时，可以这样写。
+
+```csharp
+int count = Main.GetLine(0).GetNotes().Length;
+if (count > 0) {
+    Note first = Main.GetLine(0).GetNotes()[0];
+    Log.Info("已找到第一颗音符");
+}
+```
+
+这段代码适合放在已有的回调里。请先确认谱面有第 0 条判定线。下标从 0 开始，空线上访问第 0 颗音符仍会报错。要统计全谱，可以写 `Main.GetNotes().Length`。需要按条件挑选音符时，参阅[音符筛选](../pcs/note-selection.md)。
+
+Windows 编辑器在播放和步进时会保留未变化的变量和判定记录。时间、日志和权限仍逐步更新。重新运行或换谱时，预览按当前草稿重新读取状态。
 
 ## 在源码中使用补全
 
