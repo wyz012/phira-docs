@@ -57,7 +57,7 @@ plugin WasmProbe {
 
 函数体可以包含嵌套块。Rust 字符串、字符和注释里的花括号属于其内容。`#request` 和条件指令写在 PCS 文件头。要写定时、异步、带参或广播处理器，使用对应的普通 PCS 回调。旧稿中同时写了帧或节拍回调和 `unsafe void OnBroadcast()` 时，编辑器会提示 Rust 广播回调不会执行。
 
-批准「运行代码」以后，脚本调用仍由游玩端检查。需要独立权限的操作，例如改判音符，还要批准对应权限。打开另一首谱后，从那一首谱重新获取音符等对象。Phira-Pro Android `2026.12.12-alpha.8` 支持普通 PCS，使用内联 Rust 的谱面可在 Windows Pezeditor 的脚本预览中检查。[在工作台检查错误与权限](../editor/script-preview.md)
+批准「运行代码」以后，脚本调用仍由游玩端检查。需要独立权限的操作，例如改判音符，还要批准对应权限。打开另一首谱后，从那一首谱重新获取音符等对象。Phira-Pro Android `2026.12.12-alpha.10` 支持普通 PCS。使用内联 Rust 的谱面可在 Windows Pezeditor 中[检查错误与权限](../editor/script-preview.md)。在同一首谱中[反复运行草稿](../editor/script-preview.md#反复运行同一份草稿)时，即使沿用了编译结果，每次也会重新初始化字段。
 
 ### 在 Rust 回调中调用 PCS
 
