@@ -1,5 +1,7 @@
 # 第一个 PCS 回调
 
+在浏览器试玩时，只有部分 PCS 功能可用。请先看[网页能运行哪些脚本](../editor/web.md#网页能运行哪些脚本)，再对照试玩页的「PCS」记录。
+
 PCS 是给谱面添加交互和定时动作的脚本语言。可以先[拖一个积木事件](block-project.md)，也可以照以下步骤手写开场日志。需要先建立谱面时，见[Pezeditor 使用指南](../editor/workflow.md)。
 
 这一入门使用 Windows Pezeditor `2026.12.04-alpha.21` 和配套 Phira-Pro `2026.12.04-alpha.6` 的实验 PCS V4。不同版本能用的功能和权限有所不同。

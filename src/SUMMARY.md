@@ -3,6 +3,7 @@
 - [简介](./README.md)
 
 - [Pezeditor 使用指南](editor/workflow.md)
+  - [网页制谱与试玩](editor/web.md)
   - [建立项目与校准音乐](editor/projects.md)
   - [音符、判定线与事件](editor/charting.md)
   - [噪域、Shader、BGA 与素材](editor/effects.md)
