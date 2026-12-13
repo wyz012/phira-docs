@@ -6,11 +6,11 @@ PCS 是给谱面添加交互和定时动作的脚本语言。可以先[拖一个
 
 这一入门使用 Windows Pezeditor `2026.12.04-alpha.21` 和配套 Phira-Pro `2026.12.04-alpha.6` 的实验 PCS V4。不同版本能用的功能和权限有所不同。
 
-使用 2026 年 12 月 10 日验收的 Windows 开发版时，也可在工作台预览正在写的脚本。 [脚本预览与权限](../editor/script-preview.md)
+Windows Alpha.38 可在[同一个窗口](block-project.md)搭积木、写源码和调整按钮。 [脚本预览与权限](../editor/script-preview.md)
 
 ## 写一条开场日志
 
-在 Pezeditor 打开一份可以正常播放的项目，点顶栏「脚本」（部分版本显示「PCS 工作台」），再选「PCS 源码与配置 → PCS 源码」。在练习项目中填入下例。
+在 Pezeditor 打开一份可以正常播放的项目，点顶栏「PCS 源码」。在练习项目中填入下例。
 
 ```pcs
 plugin Intro {
