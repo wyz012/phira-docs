@@ -19,7 +19,7 @@ window.openDocsEditor = function(){
   async function api(op,data={}){
     const res=await fetch(op==='logout'?'/_session/logout':'/_docs/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
     const obj=await res.json()
-    if(res.status===409 && op==='publish')throw Error('发现新版本，草稿已保留。关闭后再点编辑，对照最新内容合并。')
+    if(res.status===409 && op==='publish'&&!data.undo)throw Error('发现新版本，草稿已保留。关闭后再点编辑，对照最新内容合并。')
     if(!res.ok)throw Error(obj.error||'服务暂不可用，请重试')
     return obj
   }
@@ -128,13 +128,58 @@ window.openDocsEditor = function(){
     else action(line,'恢复为草稿',()=>{area.value=previous;panel.hidden=true;render();change()})
     action(line,'收起',()=>panel.hidden=true)
   }
+  async function reviewPublication(undo){
+    const plan=await api('history',{path,undo,base})
+    const line=row()
+    line.append('撤回预览 · '+undo.slice(0,8))
+    function difference(title,a,b){
+      if(a===b)return
+      const box=document.createElement('pre')
+      const label=document.createElement('strong')
+      label.textContent=title+' · 红色为这次发布的内容，绿色为将恢复的内容\n'
+      box.append(label)
+      const parts=Diff.diffLines(a,b,{timeout:450})
+      for(const part of parts||[{removed:true,value:a},{added:true,value:b}]){
+        const tag=document.createElement(part.added?'ins':part.removed?'del':'span')
+        const lines=part.value.trimEnd().split('\n')
+        tag.textContent=(!part.added&&!part.removed&&lines.length>6?[...lines.slice(0,2),'…',...lines.slice(-2)]:lines).join('\n')+'\n'
+        box.append(tag)
+      }
+      panel.append(box)
+    }
+    const listing=rows=>rows.map(r=>'  '.repeat(r.depth)+r.title+' · '+r.path).join('\n')
+    difference('目录',listing(plan.newRows),listing(plan.oldRows))
+    difference('正文和插图引用',plan.published,plan.previous)
+    const message=document.createElement('pre')
+    message.textContent=plan.blocked||'恢复本次修改前的内容。不会删除任何章节或图片文件。'
+    if(plan.images.length)message.textContent+='\n保留本次上传的图片 '+plan.images.length+' 张'
+    panel.append(message)
+    if(!plan.blocked)action(line,'确认撤回并发布',async()=>{
+      if(dirty||hasDraft)throw Error('请先发布或丢弃当前草稿，再撤回历史修改。')
+      if(!confirm('确认撤回该次修改并发布为新版本？已有章节、图片文件和提交记录都会保留。'))return
+      say('正在核对最新版本并发布…')
+      const result=await api('publish',{path,base,version,undo})
+      location.assign(url(path)+'?published='+result.head.slice(0,8))
+    })
+    action(line,'返回历史',()=>{setTimeout(()=>$('history').click(),0)})
+    panel.scrollTop=0
+  }
   $('history').onclick=lock(async()=>{
     if(source.head!==base){await compare(source.head,true);return}
     const {history}=await api('history',{path})
     const line=row(),sel=document.createElement('select')
     sel.setAttribute('aria-label','历史版本')
-    for(const [ref,date] of history)sel.add(new Option(date+' · '+ref.slice(0,8),ref))
-    line.append(sel);action(line,'比较差异',()=>compare(sel.value));action(line,'收起',()=>panel.hidden=true)
+    for(const [ref,date,own,menuOnly] of history)sel.add(new Option(date+' · '+ref.slice(0,8)+(menuOnly?' · 仅目录':'')+(own?' · 我的发布':''),ref))
+    line.append(sel)
+    action(line,'比较差异',()=>compare(sel.value))
+    action(line,'预览撤回',()=>reviewPublication(sel.value))
+    const undoButton=line.lastChild,compareButton=undoButton.previousElementSibling
+    sel.onchange=()=>{
+      undoButton.hidden=!history[sel.selectedIndex]?.[2]
+      compareButton.hidden=!!history[sel.selectedIndex]?.[3]
+    }
+    sel.onchange()
+    action(line,'收起',()=>panel.hidden=true)
   })
   $('menu').onclick=()=>{
     const line=row(),title=document.createElement('input')
