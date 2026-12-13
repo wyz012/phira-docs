@@ -41,6 +41,25 @@ plugin Counter {
 
 定义类型后，在工作台「实例和输入」创建启动实例或绑定已有对象。脚本中的对象创建、添加与绑定写法也能形成语法树，例如 `new T { power = 2 }`、`Main.Add(obj)`、`Main.Create(T { power }, order = 2)`、`Main.Bind<T>(target, power = 2)`。具体宿主须实现相应类型与调用，核对方法见[运行接口](host.md)。
 
+### 给方法参数设默认值
+
+从 Windows Pezeditor Alpha.36 和 Android Phira-Pro Alpha.18 起，可以把普通方法中可省略的参数写在必填参数后面。把这两个方法放在同一个类型内，调用 `Check()` 时，三个结果依次为 4、5、7。
+
+```pcs
+int Add(int x, int by = 1) { return x + by; }
+void Check() {
+    int a = Add(3);
+    int b = Add(3, 2);
+    int c = Add(3, by = 4);
+}
+```
+
+先写位置参数，再用参数名指定其余项。只有省略才会取默认值。显式传入 `0`、`false`、`""` 或类型允许的 `null` 都会原样参与调用。一个参数只能传一次。
+
+默认值要能在运行前确定，例如数字、分数、字符串、布尔值、可用的枚举值或 `beat(8)`。不要读取本局变量或调用会改变谱面的函数。游戏回调和补丁仍须遵守原签名。
+
+在积木里编辑自定义方法时，参数旁的「默认值」留空表示必填。调用时选「省略 · 用默认值」，生成的源码会保留省略。改判时省略偏差、撤销时省略时刻的含义见[改判与撤销](judgement.md#改判与撤销)。
+
 ## 内联 Rust 回调
 
 在支持 Rust 回调的 Windows 编辑器和游玩端中，将 `unsafe void OnBeat()` 或 `unsafe void OnUpdate()` 直接写在 `plugin WasmProbe` 内。使用空括号和花括号函数体，文件头声明 `#request Permission.ExecuteCode`。同一个触发时机只写一次。旧稿里的 `Probe` 对应 `OnBeat`，`Frame` 对应 `OnUpdate`。

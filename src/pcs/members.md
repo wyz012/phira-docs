@@ -18,6 +18,7 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | `GetElement` | `Element GetElement(string id)` |
 | `GetLine` | `Line GetLine(int index)` |
 | `GetNotes` | `Note[] GetNotes()` |
+| `GetJudgedNotes` | [`Note[] GetJudgedNotes()`](judgement.md#改判与撤销) |
 | `Pause` | `void Pause()` |
 | `ReplaceBlock` | `void ReplaceBlock(Block target, Block replacement)` |
 | `Restart` | `void Restart()` |
@@ -51,6 +52,10 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | `Pos` | `Vec2 Pos` |
 | `Resolve` | `void Resolve(JudgeResult result)` |
 | `ResolveNow` | `void ResolveNow(JudgeResult result)` |
+| `IsJudged` | `bool IsJudged`，只读 |
+| `GetJudgement` | `JudgeResult GetJudgement()`，须已终判 |
+| `Rejudge` | `void Rejudge(JudgeResult result)` 或 `void Rejudge(JudgeResult result, float offsetMs)` |
+| `ResetJudgement` | `void ResetJudgement()`、`void ResetJudgement(Beat atTime)` 或 `void ResetJudgement(Seconds atTime)` |
 | `SetShaderUniform` | `void SetShaderUniform(string name, double value)` |
 | 同名重载 | `void SetShaderUniform(string name, Vec2 value)` |
 | 同名重载 | `void SetShaderUniform(string name, double[] rgba)` |
