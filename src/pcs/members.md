@@ -78,6 +78,8 @@
 | 成员 | 补全签名 |
 | --- | --- |
 | `Consume` | `void Consume()` |
+| `ConsumeSlide` | `void ConsumeSlide()` |
+| `ConsumeHold` | `void ConsumeHold()` |
 | `Dispose` | `void Dispose()` |
 | `Note` | `Note Note (只读)` |
 | `Point` | `JudgePoint Point (无触点时为 null)` |
@@ -90,6 +92,7 @@
 | 成员 | 补全签名 |
 | --- | --- |
 | `ClickConsumed` | `bool ClickConsumed (只读)` |
+| `SlideConsumed` | `bool SlideConsumed (只读)` |
 | `Position` | `Vec2 Position (只读)` |
 
 ### `JudgeResult`

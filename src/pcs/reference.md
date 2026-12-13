@@ -92,7 +92,7 @@ plugin WasmProbe {
 
 **要等待结果时**，把 `await Time.Sleep(...)` 或 `await BroadcastAndWait(...)` 写在允许等待的普通 PCS 回调或 `async Task` 函数中。同步 Rust 回调可以用 `pcs_call("Broadcast", …)` 发送消息，接收者稍后执行。见[广播的派发顺序](host.md#实例间广播)。
 
-**要处理当前触点时**，只有音符的 [`OnJudge` 判定回调](judgement.md) 能拿到这次判定的 `JudgeContext`。它的 `Resolve`、`ResolveNow`、`Consume`、`ConsumeHold`、`Dispose` 和 `Reject` 都依赖这次判定。上表使用的是音符对象自身的 `ResolveNow`。
+**要处理当前触点时**，只有音符的 [`OnJudge` 判定回调](judgement.md) 能拿到这次判定的 `JudgeContext`。它的 `Resolve`、`ResolveNow`、`Consume`、[`ConsumeSlide`](judgement.md#只消耗滑动)、`ConsumeHold`、`Dispose` 和 `Reject` 都依赖这次判定。上表使用的是音符对象自身的 `ResolveNow`。
 
 **调用前检查权限和谱面资源**。读写文件和解析 JSON 需要 `Permission.File`，创建、删除控件或设置图片需要 `Permission.UI`，切换自动演奏需要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)需要 `Permission.ReflectCode`，替换谱面组件还需要 `Permission.Score`。编辑器的普通预览无法加载外部 Element 和 Block 资源。首次运行 Rust 需要编译，频繁执行的逻辑宜放在真正需要的时机，例如按拍更新时使用 `OnBeat`。
 
@@ -136,7 +136,7 @@ plugin Scan {
 
 ### 非空绑定
 
-适用于 Windows Pezeditor Alpha.30 与 Phira-Pro Android Alpha.14 的普通 PCS。把下面的代码放在方法里，试着将 `0` 换成 `null`。
+适用于 Windows Pezeditor Alpha.31 与 Phira-Pro Android Alpha.15 的普通 PCS。把下面的代码放在方法里，试着将 `0` 换成 `null`。
 
 ```pcs
 int? count = 0;

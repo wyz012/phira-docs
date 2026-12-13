@@ -13,6 +13,8 @@
 | `return ctx.Reject();` | 放过本次候选，音符仍可参加后续判定。不会将它记为 Miss。 | 不自动消费。 |
 | `return base.OnJudge(ctx);` | 把原上下文交给同音符的下一位处理者，链末走原生判定。 | 可在委托前显式消费。 |
 | `ctx.Consume();` | 本身不命中、删除或计分。 | 标记当前手指已用于点击。后续滑动和持续接触仍可参与判定。 |
+| `ctx.ConsumeSlide();` | 保留当前候选的处理方式。 | 阻止这根手指之后再接新的 Drag 或 Flick。点击与长按不受影响。 |
+| `ctx.ConsumeHold();` | 不打断已接住的 Hold。 | 清掉当前触点后续的脚本长按候选队列，涉及 Hold 头、Drag 和 Flick。 |
 | `ctx.Dispose();` | 本身不改变音符结果。 | 从游戏判定移除这根手指，直到抬起或取消；其他手指照常参与。 |
 | `n.Resolve(result);`、`n.ResolveNow(result);` | 在持有有效 Note 的 PCS 函数中提交普通或立即覆写；这两个方法返回 `void`。 | 没有隐含的“当前手指”，不会消耗任何触点。 |
 
@@ -20,7 +22,31 @@
 
 1. **先选音符。** 匹配器按本次输入、音符类型、时间窗、命中区域和当前状态筛选候选，再按音符的判定优先级从小到大选择。已经最终结算的音符出队。配置里的 `MaxMatch` 只限定哪些音符绑定脚本。
 2. **再运行该音符上的处理器。** 同一颗音符绑定多个 `OnJudge` 时，按有效 `Order` 升序、脚本 `#load_order` 升序、最后按稳定注册次序。前一处理器写 `return base.OnJudge(ctx);` 才将当前候选交给下一位；返回 `Resolve`、`ResolveNow` 或 `Reject` 就结束这颗音符的处理链。`Order` 不会让远处的另一颗音符插到当前候选前面。
-3. **然后决定哪些候选还能使用这根手指。** 手指还未用于点击时，可以继续尝试同一次按下的下一颗候选。`ctx.Consume()` 结束其后续点击匹配，滑动和持续接触仍然有效；后续处理器可以读取 `ctx.Point.ClickConsumed`。普通 Drag 命中默认保留触点。如果要让后续 Tap、Drag、Flick 和 Hold 的接触检测都跳过这根手指，调用 `ctx.Dispose()`。两种标记只跟随这一次物理接触，抬起、取消或重新按下后重置。
+3. **然后决定哪些候选还能使用这根手指。** 手指还未用于点击时，可以继续尝试同一次按下的下一颗候选。`ctx.Consume()` 结束其后续点击匹配，滑动和持续接触仍然有效；后续处理器可以读取 `ctx.Point.ClickConsumed`。普通 Drag 命中默认保留触点。如果要让后续 Tap、Drag、Flick 和 Hold 的接触检测都跳过这根手指，调用 `ctx.Dispose()`。点击和滑动标记都只跟随本次接触。
+
+### 只消耗滑动
+
+适用于 Pezeditor Windows Alpha.31 与 Phira-Pro Android Alpha.15。假设同一根手指先碰到 Drag A，再划过 Flick B。把下面的脚本只绑定到 A，并批准「判定和分数」。
+
+```pcs
+#request Permission.Score
+
+note SlideGate {
+    override JudgeDecision OnJudge(JudgeContext ctx) {
+        if (ctx.Point == null) return base.OnJudge(ctx);
+        ctx.ConsumeSlide();
+        return base.OnJudge(ctx);
+    }
+}
+```
+
+A 仍交给下一位处理者或原生规则判定。即使 B 在同一帧出现，这根手指也不能再锁定 B。另一根手指仍可接 B。若把最后一行改成 `return ctx.Reject();`，本次也放过 A。消耗本身不加分，已经锁定或结算的音符保持原结果。
+
+- `ctx.Point.SlideConsumed` 和 `ctx.Point.ClickConsumed` 都只读。检查前先排除 `ctx.Point == null`。标记后重新读 `ctx.Point`，不要沿用之前保存的快照。
+- 只调 `ConsumeSlide()` 仍能点 Tap、接 Hold 头和续按。只调 `Consume()` 仍能滑动。两者可一起用，重复调用同一个方法只标记一次。已接住的 Hold 不会因此中断。要连续按也屏蔽，用 `Dispose()`。
+- 松手、取消、重新按下、重新开始或跳转时间后，旧触点的标记失效。普通 Drag 不自动消耗滑动。界面和 `Input.Touches` 仍可读到物理触摸。
+
+在「PCS 积木」的源码积木工作台中选中 `OnJudge` 语句，搜索「滑动」。用「消耗滑动」添加操作，用「条件 · 滑动已消耗」读取状态。想检查这一次回调的返回值和消耗标记，可用[脚本预览的试判定](../editor/script-preview.md#试判定)。跨帧匹配和多指游玩需在 Phira-Pro 中验证。
 
 ### 设置音符的判定优先级
 
