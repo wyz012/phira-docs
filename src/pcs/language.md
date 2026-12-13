@@ -19,4 +19,4 @@ plugin Counter {
 
 点击「解析类型」，为 `Counter` 创建独立实例并保存。导出试玩，日志应与线 0 音符数一致。启用 `Counter` 后再增加并导出两颗音符，日志应增加 2。已有连线对象或其他选取条件时，见[Note 筛选与绑定](note-selection.md)。
 
-阅读代码遇到具体写法时，从[语句与作用域](reference.md#语句与作用域)、[表达式优先级](reference.md#表达式与优先级)或[回调与补全](callbacks.md)查找。
+需要取一次值、判空后再使用时，见[非空绑定](reference.md#非空绑定)。阅读代码遇到其他写法时，从[语句与作用域](reference.md#语句与作用域)、[表达式优先级](reference.md#表达式与优先级)或[回调与补全](callbacks.md)查找。
