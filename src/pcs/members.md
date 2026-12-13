@@ -8,14 +8,19 @@
 
 ### `Main`
 
+Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finish`、`Restart`。积木、简写、计分和重试限制见[退出游玩、结束并结算与重新开始](session-pause.md#退出游玩结束并结算与重新开始)。
+
 | 成员 | 补全签名 |
 | --- | --- |
+| `Exit` | `void Exit()` |
+| `Finish` | `void Finish()` |
 | `GetBlock` | `Block GetBlock(string id)` |
 | `GetElement` | `Element GetElement(string id)` |
 | `GetLine` | `Line GetLine(int index)` |
 | `GetNotes` | `Note[] GetNotes()` |
 | `Pause` | `void Pause()` |
 | `ReplaceBlock` | `void ReplaceBlock(Block target, Block replacement)` |
+| `Restart` | `void Restart()` |
 | `Resume` | `void Resume()` |
 
 ### `Line`
