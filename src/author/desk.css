@@ -1,0 +1,39 @@
+#docdesk{color-scheme:light;box-sizing:border-box;--ink:#182837;--edge:#d6e0e7;--accent:#076c68;width:min(1440px,97vw);max-width:none;height:94dvh;max-height:none;border:1px solid var(--edge);border-radius:14px;padding:0;color:var(--ink);background:#fff;box-shadow:0 20px 80px #09254138;font:15px/1.6 system-ui,sans-serif}
+#docdesk::backdrop{background:#11293991;backdrop-filter:blur(3px)}
+#docdesk[open]{display:flex;flex-direction:column}
+#docdesk *{box-sizing:border-box}
+#docdesk [hidden]{display:none!important}
+#docdesk header,#docdesk footer,#docdesk nav,#docdesk .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--edge)}
+#docdesk header strong{font-size:17px;margin-right:10px}
+#docdesk button,#docdesk select,#docdesk input{font:inherit;border:1px solid var(--edge);border-radius:7px;color:var(--ink);background:white;height:36px;padding:0 11px;min-width:0;max-width:100%}
+#docdesk button{cursor:pointer;white-space:nowrap}
+#docdesk button:hover{background:#e7f6f1;border-color:var(--accent)}
+#docdesk button:disabled{opacity:.55;cursor:wait}
+#docdesk #dd-publish{background:var(--accent);border-color:var(--accent);color:white}
+#docdesk #dd-page{flex:1;min-width:140px}
+#docdesk nav{background:#f6f9fb;padding:8px 18px}
+#docdesk .area{min-height:0;flex:1;display:flex}
+#docdesk .area>*{min-width:0;flex:1;overflow:auto;padding:22px 28px}
+#docdesk textarea{font:15px/1.8 ui-monospace,Consolas,monospace;color:#1c3541;resize:none;border:0;border-right:1px solid var(--edge);background:#f9fbfc;tab-size:2;outline-offset:-2px}
+#docdesk article{font:16px/1.85 system-ui;overflow-wrap:anywhere}
+#docdesk article h1{font-size:1.65em;margin:0 0 20px}
+#docdesk article h2{font-size:1.28em;margin-top:1.4em}
+#docdesk article img{max-width:100%}
+#docdesk article code,#docdesk pre{background:#eef3f6;color:#234559;white-space:pre-wrap}
+#docdesk article a{color:var(--accent)}
+#docdesk footer{font-size:14px;border:0;border-top:1px solid var(--edge);justify-content:space-between;color:#426175}
+#docdesk output[data-failed]{color:#ab3226;font-weight:600}
+#docdesk .panel{overflow:auto;max-height:45%;border-bottom:1px solid var(--edge)}
+#docdesk pre{margin:0;padding:14px 20px}
+#docdesk ins{background:#c9f5e2;text-decoration:none}
+#docdesk del{background:#ffddd9}
+#docdesk .mobile{display:none}
+@media(max-width:800px){
+ #docdesk{height:100dvh;width:100%;border:0;border-radius:0}
+ #docdesk header,#docdesk nav,#docdesk .row,#docdesk footer{padding:6px 9px;gap:5px}
+ #docdesk button,#docdesk select,#docdesk input{font-size:14px;padding:0 8px}
+ #docdesk header strong{display:none}
+ #docdesk .area>*{padding:14px;font-size:16px}
+ #docdesk .mobile{display:inline-block}
+ #docdesk:not(.preview) article,#docdesk.preview textarea{display:none}
+}
