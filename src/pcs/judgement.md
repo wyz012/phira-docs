@@ -180,6 +180,22 @@ Button FixLast {
 
 如果再给它指定一个可打的未来时间，有效总数就回到 40。此时调用 [`Main.Finish()`](session-pause.md#退出游玩结束并结算与重新开始)，尚未重打的这颗会在结算中补一次 Miss。补记只影响结算统计，不会触发新的判定回调，也不会打断结束前的连击。全部计分音符都被排除时得分为 0。
 
+### 读取已判数量和指定音符
+
+如果每帧只关心已判数量或其中一颗，可以直接取长度或下标。先检查池中有音符，再读第一颗。下标从 0 开始，顺序按实际结算时间排列。
+
+```pcs
+int count = Main.GetJudgedNotes().Length;
+if (count > 0) {
+    var first = Main.GetJudgedNotes()[0];
+    int source = first.SourceIndex;
+}
+```
+
+从 Windows Pezeditor Alpha.43 的脚本预览和 Android Phira-Pro Alpha.19 起，直接取长度或固定下标时，运行器可以省去整份数组的构造。数组越界仍会报错。不同判定线可能有相同的 `SourceIndex`，需要操作音符时请保留音符对象。
+
+需要遍历同一批音符时，用 `var notes = Main.GetJudgedNotes();` 保存这一次的顺序。撤销后重新打中，音符会按新的结算时刻入池。脚本跳转会创建新的运行代，请在跳转后重新查询，别沿用旧对象。
+
 ## 跳回判定发生前
 
 脚本用 `Playback.SeekSeconds(10.05)` 或 `Playback.SeekBeat(...)` 往回跳时，按判定实际发生的谱面时间截断记录。**落点当时已经生效的结果保留。** 以从 15 秒回到 10.05 秒、目标音符在 10 秒为例。
