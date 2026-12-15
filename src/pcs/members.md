@@ -44,6 +44,9 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | `EndTime` | `double EndTime (只读)` |
 | `FragmentShader` | `string FragmentShader` |
 | `Height` | `double Height` |
+| `HitEffectScaleX` | [`double HitEffectScaleX`](#打击特效投影) |
+| `HitEffectScaleY` | [`double HitEffectScaleY`](#打击特效投影) |
+| `HitEffectRotation` | [`double HitEffectRotation`](#打击特效投影) |
 | `HookJudged` | `bool HookJudged(string handler)` |
 | `OffsetTime` | `double OffsetTime` |
 | `OffsetX` | `double OffsetX` |
@@ -371,3 +374,23 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | `ContainsKey` | `bool ContainsKey(string key)` |
 | `Count` | `int Count` |
 | `Keys` | `string[] Keys` |
+
+## 打击特效投影
+
+在 Windows Pezeditor Alpha.47 的[草稿预览](../editor/script-preview.md#联动谱面预览)中，可以让同一套皮肤的命中特效和粒子沿两个方向分别缩放，再按顺时针角度旋转。`HitEffectScaleX` 和 `HitEffectScaleY` 默认都是 1，取值须大于 0 且不超过 8。`HitEffectRotation` 默认是 0 度，负值表示逆时针。这三项不改变打击音效、分数或判定范围。`Height` 单独调整音符本体高度。
+
+下面的示例用于第 0 条线有至少一颗普通 Tap 的谱面。启动后，第一颗音符高度变为原来的 75%，命中特效横向拉宽、纵向压扁，再逆时针旋转 18 度。
+
+```csharp
+plugin Effects {
+    override void OnScriptRunStart(RunEvent e) {
+        var n = Main.GetLine(0).GetNotes()[0];
+        n.Height = 0.75;
+        n.HitEffectScaleX = 1.2;
+        n.HitEffectScaleY = 0.45;
+        n.HitEffectRotation = -18.0;
+    }
+}
+```
+
+Phira-Pro Android Alpha.19 尚不支持这三个投影字段。向使用旧版游戏的玩家发谱时，请另备不依赖这些字段的版本。
