@@ -14,6 +14,7 @@
 
 - [PCS V4 脚本入门](pcs/index.md)
   - [用积木写谱面脚本](pcs/block-project.md)
+  - [PCS 助手与外部编辑](pcs/assistant.md)
   - [读懂第一段源码](pcs/language.md)
   - [分数拍、秒与定时](pcs/time.md)
   - [常见脚本任务](pcs/tasks.md)
