@@ -3,6 +3,8 @@ $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 & ../PhiEditor/project/logs/pcs-unsafe-20261212/doc-tools/mdbook.exe build
 if($LASTEXITCODE){throw 'mdBook failed'}
+python -X utf8 build-archive.py
+if($LASTEXITCODE){throw 'Archive build failed'}
 node pages-worker.test.mjs
 if($LASTEXITCODE){throw 'Gateway tests failed'}
 Copy-Item -LiteralPath pages-worker.js -Destination book/_worker.js -Force

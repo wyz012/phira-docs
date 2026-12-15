@@ -106,6 +106,12 @@ async function live(r,u,ctx){
 export default {
     async fetch(r,env,ctx) {
         const u=new URL(r.url)
+        // Keep the frozen edition out of the online authoring and live revision paths.
+        if(u.pathname==='/old'||u.pathname.startsWith('/old/')){
+            if(!['GET','HEAD'].includes(r.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
+            if(u.pathname==='/old')return Response.redirect(u.origin+'/old/'+u.search,308)
+            return env.ASSETS.fetch(r)
+        }
         if(/^\/_(session|docs)(\/|$)/.test(u.pathname)){
             try{return await internal(r,u,ctx)}catch{return json({error:'暂时无法连接文档服务，请重试'},503)}
         }

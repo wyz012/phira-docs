@@ -1,0 +1,30 @@
+.right-buttons .edition-link {
+    padding: 0 .65em;
+    color: var(--fg);
+    font-size: 1.4rem;
+    line-height: var(--menu-bar-height);
+    white-space: nowrap;
+}
+.content main { overflow-wrap: anywhere; }
+.content main :is(p, li) { line-height: 1.8; }
+.content main li + li { margin-top: .45em; }
+.content main :is(th, td) { line-height: 1.65; padding: .5em .75em; }
+.content main th { text-align: left; }
+.content main :not(pre) > code { white-space: normal; padding: .12em .25em; }
+.content main pre code { line-height: 1.65; padding: 1.05em; }
+.content main pre { overflow: auto; }
+.content main.guide h1 { margin-bottom: .65em; }
+.content main.guide h2 { margin-top: 1.8em; padding-top: .85em; border-top: 1px solid var(--table-border-color); }
+.guide-contents { margin: .8em 0 1.4em; }
+.guide-contents summary { color: var(--links); cursor: pointer; width: fit-content; font-size: .95em; }
+.guide-contents nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(18em,100%),1fr)); gap: .8em 1em; margin-top: .8em; }
+@media (max-width: 650px) {
+    .content main.guide pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.3rem; }
+    .content main h1 { font-size: 1.52em; }
+    .content main h2 { font-size: 1.26em; }
+    .content main :is(th,td) { padding: .4em; }
+    .content main :is(ol, ul) { padding-inline-start: 1.55em; }
+    .content main table { display: block; max-width: 100%; overflow-x: auto; }
+    .content main :is(td,th) { min-width: 5em; }
+}
+@media print { .guide-contents, .edition-link { display: none; } }

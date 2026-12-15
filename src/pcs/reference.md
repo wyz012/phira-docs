@@ -1,68 +1,263 @@
 # PCS V4 语法参考
 
-PCS 使用区分大小写的标识符。一个源文件可以包含多个类型和具名按钮处理块。文件头处理顺序、权限和条件分支见[预处理指令](preprocessing.md)。下面按写代码时出现的位置列出语法。
+第一次写脚本，先跟着[开场日志](index.md)把一行字写进「输出」。已经有一段代码，可以从你卡住的地方开始查。
 
-本页按支持精确分数和混合时间区间的 PCS V4 编写。使用较早的 Windows 开发包时，请先确认 Pezeditor 和 Phira-Pro 都支持所用语法。条件编译的原稿应保留各分支，运行实例使用选中分支的结果。
+| 我想知道 | 直接看 |
+| --- | --- |
+| 同一个计数，为什么换个音符就从头开始？ | [字段、实例和共享数据](#类型字段实例与方法) |
+| 方法参数怎么留空？传入 0 会怎样？ | [默认参数](#给方法参数设默认值) |
+| 为什么 `2/3` 变成了 `1`？ | [分数、类型和取整](#值字面量与类型写法) |
+| 遇到空值、空数组怎么写？ | [非空绑定](#非空绑定) · [短路判断](#表达式与优先级) |
+| `{…}` 里什么时候写冒号，什么时候写等号？ | [选择器和对象初始化](#调用选择器匿名函数) |
+| 源码保存了，为什么游戏里没反应？ | [检查实例和绑定](#文件配置与积木的边界) |
+| 怎么从桌面 Rust 回调访问音符？ | [内联 Rust](#内联-rust-回调) |
+
+PCS 区分大小写。`Log.Info`、`OnScriptRunStart` 和 `Main.GetNotes` 都要按原样拼写。下文标成「放在回调里」的代码只替换方法花括号内的部分。完整插件可以单独在练习谱里试，打开「更多 → 实例和输入」，选择示例的类型和「新建实体」，点「添加独立实例」。列表里已经有的就不用再添加。
 
 ## 类型、字段、实例与方法
 
+**先看一段会自己报告结果的计数器。** 把 `Counter` 加入启动实例，从头运行。开场时执行两次 `Count()`，第 8 拍再读一次累计值。
+
 ```pcs
 plugin Counter {
-    property int limit = 4;
-    track float strength = 1.0f;
     int hits = 0;
-    override int Order = 10;
 
-    bool Reached(int value) => value >= limit;
+    void Count() {
+        hits++;
+    }
 
     override void OnScriptRunStart(RunEvent e) {
-        hits = 0;
+        Count();
+        Count();
+        Log.Info("开场 {hits}");
     }
 
     at beat(8) override void Report(TimerEvent e) {
-        Log.Info("累计 {hits} 次");
+        Log.Info("第八拍 {hits}");
     }
 }
 ```
 
-| 放置位置 | 写法与含义 |
-| --- | --- |
-| 文件顶层 | `plugin T`、`line T`、`note T`、`noise T`、`block T` 后接花括号。T 是作者取的名字。类型名后可加 `when 表达式` 作为激活条件，例如 `note Pulse when active { property Interval active = beats(0, 8); }`。 |
-| 具名控件 | `Button X { override OnPress { … } }` 按布局 ID 绑定按钮，隐式提供事件参数 `e`。支持的手势、`DragAxis` 与触点快照见[按钮与拖动](touch.md)。 |
-| 类型字段 | `int count = 0;` 保存实例字段。`global int total = 0;` 在本次运行中供同一声明类型的所有实例共享。可在同一声明中写多个同类型名字，例如 `track float x = 0, y = 0;`。 |
-| 编辑器输入 | `property T name = 默认值;` 提供实例可覆盖的输入；`track T name = 默认值;` 还可由参数轨道取样。实例配置用稳定 ID 关联值和轨道。 |
-| 顺序 | `override int Order = 10;` 给类型设置默认顺序。实例可单独指定 Order，文件还可指定 `#load_order`。同一事件内的排序见[加载顺序](preprocessing.md)。 |
-| 音符判定优先级 | 在 `note` 类型体内写 `override float JudgePriority = -0.5f;`。[数值、默认值与并列规则](judgement.md#设置音符的判定优先级) |
-| 普通方法 | `int Sum(int a, int b) { return a + b; }` 默认只供同一声明类型的代码调用，也可显式写 `private`。跨类型调用要求 `public`，并且调用方已持有有效的 PCS 行为实例引用。 |
-| 当前绑定音符 | 在已绑定的 `note` 行为方法中，`this` 是当前游戏 `Note`。可以写 `this.Width = 1.25;`，也可以赋给 `Note n`。[`this` 和音符绑定](note-selection.md#用-this-操作已经绑定的音符) |
-| 表达式方法 | `int Sum(int a, int b) => a + b;`；`void Say() => Log.Info("开始");`。箭头后有分号。 |
-| 定时与异步 | `at sec(2) override void Tick(TimerEvent e) { … }` 或 `at beat(8) override Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。[同批回调的等待规则](callbacks.md#同次派发和等待) |
-| 事件覆写 | 通知方法依[回调表](callbacks.md)声明。可覆写的事件用 `override 返回类型 名称(参数)`；`return base.同名方法(原参数);` 尾部委托。只有 `note` 能覆写 `OnJudge`。 |
+你会先看到「开场 2」。如果谱面能放到第 8 拍，还会看到「第八拍 2」。这里的两次计数来自你写下的两次方法调用。要记录玩家实际打了哪颗音符，见[绑定音符并接收 OnJudged](note-selection.md)。
 
-定义类型后，在工作台「实例和输入」创建启动实例或绑定已有对象。脚本中的对象创建、添加与绑定写法也能形成语法树，例如 `new T { power = 2 }`、`Main.Add(obj)`、`Main.Create(T { power }, order = 2)`、`Main.Bind<T>(target, power = 2)`。具体宿主须实现相应类型与调用，核对方法见[运行接口](host.md)。
+### 让谁执行这段代码
+
+`plugin Counter` 定义了一种行为，`Counter` 是你取的名字。把它加入启动实例，运行时才有一个计数器。再添加一个同类型的实例，它也会从自己的 `0` 开始数。
+
+| 使用场景 | 写在哪里 | 还要做什么 |
+| --- | --- | --- |
+| 开场提示、全谱定时 | `plugin Counter { … }` | 在「实例和输入」点「添加独立实例」 |
+| 某个音符自己的行为 | `note Pulse { … }` | 绑定已有音符。此时 `this` 指向该音符，可以写 `this.Width = 1.25;`，也可以写 `Note n = this;`。[操作绑定音符](note-selection.md#用-this-操作已经绑定的音符) |
+| 判定线、噪域、谱面区块 | `line`、`noise`、`block` 后接名称和花括号 | 按类型配置对应对象，核实目标端能否提供这个对象 |
+| 按下界面按钮 | `Button Start { override OnPress { … } }` | 让 `Start` 与布局中的按钮 ID 一致，处理块里可以直接读事件参数 `e`。[按钮、手势和拖动轴](touch.md) |
+
+一个文件能放多个类型和多个按钮处理块。需要限定激活时段时，可在类型名后写 `when`。例如 `note Pulse when active { property Interval active = beats(0, 8); }` 只在从第 0 拍开始、到第 8 拍之前的区间激活。绑定和激活要分别检查。
+
+### 这个值要记多久
+
+| 把声明写在这里 | 例子 | 什么时候共用 |
+| --- | --- | --- |
+| 方法内部 | `int hits = 0;` | 每次执行到这一行都从 0 开始。只在所在的花括号内有效 |
+| 类型内、方法外 | `int hits = 0;` | 同一实例的各方法共用，其他实例各记各的 |
+| 类型内，前面加 `global` | `global int total = 0;` | 同一声明类型的所有实例在本轮运行中共用 |
+| 让作者在编辑器填值 | `property int limit = 4;` | 每个实例都能单独覆盖默认值 |
+| 让数值随时间变化 | `track float strength = 1.0f;` | 每个实例还能从自己的参数轨道取值 |
+
+字段和普通局部变量都要写初值。若错误指向 `int 次数;` 的分号，改成 `int 次数 = 0;`。同类型字段可以合写，如 `track float x = 0, y = 0;`。
+
+### 该用普通方法还是回调
+
+- **自己决定何时调用**，写普通方法。`int Sum(int a, int b) { return a + b; }` 可以简写成 `int Sum(int a, int b) => a + b;`。没有返回值时也能写 `void Say() => Log.Info("开始");`。箭头表达式末尾要加分号。
+- **等宿主通知**，按[回调表](callbacks.md)写 `override`、返回类型、名称和形参。只有 `note` 可以覆写 `OnJudge`。需要把本次判定交给下一位处理者，写 `return base.OnJudge(ctx);`。
+- **等到某个时间**，像上面的 `Report` 一样写 `at beat(8)`，也能换成 `at sec(2)`。定时回调里还要等待时，可写 `at beat(8) override Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。[同一次通知里谁要等待](callbacks.md#同次派发和等待)
+
+普通方法默认仅供同一类型使用，也能显式写 `private`。跨类型调用要声明 `public`，调用方还得拿到有效的行为实例引用。
+
+**两个处理器谁先运行？** `override int Order = 10;` 控制类型的默认顺序，实例可以另外设定。还有文件级的 `#load_order`，见[加载顺序](preprocessing.md)。如果问题是两颗音符谁先匹配同一次触摸，应在 `note` 内看 `override float JudgePriority = -0.5f;`。参见[判定优先级和并列规则](judgement.md#设置音符的判定优先级)。
 
 ### 给方法参数设默认值
 
-从 Windows Pezeditor Alpha.36 和 Android Phira-Pro Alpha.18 起，可以把普通方法中可省略的参数写在必填参数后面。把这两个方法放在同一个类型内，调用 `Check()` 时，三个结果依次为 4、5、7。
+把下面的 `Add` 放在 `plugin` 里面，和 `OnScriptRunStart` 并排。调用时只写一个数，默认加 1。
 
 ```pcs
-int Add(int x, int by = 1) { return x + by; }
-void Check() {
-    int a = Add(3);
-    int b = Add(3, 2);
-    int c = Add(3, by = 4);
+int Add(int x, int by = 1) {
+    return x + by;
 }
 ```
 
-先写位置参数，再用参数名指定其余项。只有省略才会取默认值。显式传入 `0`、`false`、`""` 或类型允许的 `null` 都会原样参与调用。一个参数只能传一次。
+| 在回调里调用 | 返回值 | 原因 |
+| --- | --- | --- |
+| `Add(3)` | 4 | 省略了 `by`，用默认值 1 |
+| `Add(3, 2)` | 5 | 第二个位置填入 2 |
+| `Add(3, by = 4)` | 7 | 按名字指定 `by` |
+| `Add(3, 0)` | 3 | 明确传入了 0 |
+| `Add(3, 2, by = 4)` | 报错 | 同一参数传了两次 |
 
-默认值要能在运行前确定，例如数字、分数、字符串、布尔值、可用的枚举值或 `beat(8)`。不要读取本局变量或调用会改变谱面的函数。游戏回调和补丁仍须遵守原签名。
+**声明时**先写必填参数，再写可选参数。默认值要能在运行前算出，例如数字、精确分数、常量算术、单个字符串、布尔值、合法的枚举值、`beat(8)` 或 `second(2.5)`。可空类型允许把 `null` 设为默认值。不能读本局的字段、调用自己的方法或执行宿主操作。回调和补丁保留固定签名。
 
-在积木里编辑自定义方法时，参数旁的「默认值」留空表示必填。调用时选「省略 · 用默认值」，生成的源码会保留省略。改判时省略偏差、撤销时省略时刻的含义见[改判与撤销](judgement.md#改判与撤销)。
+**调用时**先按位置传值，再用 `参数名 = 值` 指定其余项，可以跳过中间的可选参数。只有省略才使用默认值。类型允许时，`false`、`""`、`null` 也都算明确传入。
+
+在积木里，自定义方法参数旁的「默认值」留空表示必填。调用积木选「省略 · 用默认值」会保留省略。这个写法从 Windows Alpha.36 和 Android Alpha.18 起可用。宿主另有约定，例如 `n.ResetJudgement()` 会保留原时刻，显式给新时刻则会重新安排音符，详见[改判与撤销](judgement.md#改判与撤销)。
+
+## 值、字面量与类型写法
+
+**同样写 `2/3`，得到什么要看它放在哪里。** 下面三行可以一起放进回调。
+
+```pcs
+var part = 2/3;
+var point = beat(part);
+int repeats = part;
+```
+
+`part` 保留精确分数，`point` 是三分之二拍这个时间点。`repeats` 必须是整数，按最近整数取整，结果为 1。刚好在两个整数中间时，向远离 0 的一边取整。见[分数拍与重复次数](time.md#三分之二拍与重复次数)。
+
+### 选哪种写法
+
+| 想表示 | 可以这样写 | 容易弄错的地方 |
+| --- | --- | --- |
+| 整数、带小数的数 | `int n = 48_000;`、`float a = 0.125_000f;`、`double b = 1e1_0d;` | `f` 和 `d` 指定浮点类型。小数点、指数标记和后缀旁边不能紧挨下划线 |
+| 开关 | `bool ready = false;` | `true` 和 `false` 不加引号 |
+| 一段话 | `string s = "第 {n} 个";` | `{n}` 插入变量值。要显示花括号本身，写 `{{`、`}}` |
+| 还没有值 | `int? count = null;` | `?` 放在类型后。数字 0 仍然有值 |
+| 一组整数 | `int[] xs = [1, 2, 3];` | 第一个是 `xs[0]`。通过别名或参数写入也会检查类型，`xs[0] = "门";` 会报错 |
+| 绝对时刻 | `beat(2/3)`、`second(2.5)`、`sec(2.5)` | 后两种写法等价。`beats`、`seconds` 的复数形式表示[区间](time.md#从第-6-拍到第-8-秒) |
+| 二维位置 | `vec2(x, y)` | 先横向，再纵向，形成一个 `Vec2` 值 |
+| 正则表达式 | `/^Main_/i` | 表达式需要一个值时可写正则，两个数之间的 `/` 表示除法。标志 `i`、`m`、`s` 各用一次为限 |
+
+**字符串转义。** 换行写 `\n`，双引号写 `\"`，反斜杠写 `\\`。从文件读取 JSON 时，注意区分[文件原文与源码里的字符串](json.md)。
+
+**起名和注释。** 名字可以用字母、下划线和受支持的中文，后面还可以跟数字。`in`、`Task` 等保留字不能用作循环变量，换成 `index` 即可。`//` 注释到行尾，`/* … */` 可以跨行。
+
+**读复杂类型。** `Note[]` 表示音符数组，`Selector<Line>` 表示针对判定线的选择器。遇到 `Beat`、`Seconds`、`ChartTime`、`Interval`、`JsonObject`、控件或事件类型时，查[成员签名](members.md)了解能读哪些值。声明类型只规定变量能装什么，具体音符还得通过绑定或 `Main.GetNotes()` 取得。
+
+泛型最多嵌套 32 层。从最外层到最内层，每条类型路径上的泛型和数组合计最多 64 层，平行的类型参数各算各的。
+
+## 语句与作用域
+
+要数出数组里的正数，可以逐个检查，遇到不合条件的就跳过。把这个方法放到 `plugin` 内，在开场回调里调用 `CountPositive([2, 0, -1, 5])`，结果是 2。
+
+```pcs
+int CountPositive(int[] values) {
+    int count = 0;
+    foreach (value in values) {
+        if (value <= 0) continue;
+        count++;
+    }
+    return count;
+}
+```
+
+`continue;` 只跳过当前元素。换成 `break;` 就会在 0 处退出整个循环，结果变成 1。`return count;` 直接把结果交回调用者，结束整个方法。
+
+| 要解决的问题 | 写法 |
+| --- | --- |
+| 只在满足条件时执行 | `if (ready) { … } else if (waiting) { … } else { … }`。单条语句可省花括号。嵌套时 `else` 跟最近一个还没有 `else` 的 `if` 配对 |
+| 不满足条件就提前结束 | 在 `void` 方法里写 `if not (ready) return;` |
+| 需要知道第几次 | `for (int i = 0; i < 4; i++) { … }` 依次取 0、1、2、3 |
+| 需要逐个拿到对象 | `foreach (Note n in notes)`、`foreach (var n in notes)`、`foreach (n in notes)` 都可以，后两种从元素推断类型 |
+| 满足条件就重复 | `while (count < 4) { count++; }` 或 `while not (done) Step();`。循环体要让条件有机会结束 |
+| 修改已有值 | `=`、`+=`、`-=`、`*=`、`/=`、`%=`、`??=` 用于变量、可写成员和可写下标。`++x;`、`x++;`、`--x;`、`x--;` 用于独立语句或循环步进 |
+
+花括号会限定局部变量的使用范围。上例中，循环结束后仍能读 `count`，但不能继续用 `value`。当前 V4 不支持 `using` 语句。
+
+### 非空绑定
+
+**想区分「还没记录」和「记录为 0」**，把下面这段放进回调。先运行一次，再把首行的 `0` 换成 `null`。
+
+```pcs
+int? count = 0;
+if (var n = count) {
+    Log.Info("连击数 {n}");
+} else {
+    Log.Info("还没有记录");
+}
+```
+
+- 初值是 `0`，输出「连击数 0」。`false` 和空字符串也会进入成立分支。
+- 初值是 `null`，输出「还没有记录」。判断沿用 `== null` 的规则，JSON 空值也按此处理。
+- 还想试第二个值，可以在 `else` 前加 `else if (var other = backup) { … }`。
+
+右边的表达式只在外层环境算一次。`n` 只在成立分支可用，即使期间执行了 `await`，恢复时仍能读到它。离开分支时，外面同名的变量保留原值。
+
+这个写法从 Windows Alpha.31 和 Android Alpha.15 起可用。`if (n = count)` 不会声明变量。PCS 暂不支持 `?.`。想写 `Pick()?.Width` 时，可以写 `if (var n = Pick()) { double w = n.Width; }`，这里假定你写了一个返回音符或空值的 `Pick()` 方法。
+
+## 表达式与优先级
+
+**先查有没有第一颗音符，再去读它。** 下面的代码放在回调里，空谱也不会访问下标 0。
+
+```pcs
+var notes = Main.GetNotes();
+if (notes.Length > 0 && notes[0].Above) {
+    Log.Info("第一颗音符在上方");
+}
+```
+
+`&&` 左侧为假就不算右侧，`||` 左侧为真就不算右侧。这叫短路。把上例的左右两项对调，空谱就会先访问一个不存在的音符。
+
+### 四种问号怎么分
+
+| 我想做什么 | 写法 | 会发生什么 |
+| --- | --- | --- |
+| 允许没有值 | `int? n = null;` | 变量可以是整数或空值 |
+| 读不到值时用 4 | `int x = n ?? 4;` | 只给 `x` 赋值，`n` 保持原样 |
+| 没有值时填入 4 | `n ??= 4;` | `n` 原来为空时才写入 |
+| 根据条件二选一 | `string s = ready ? "开始" : "等待";` | 只计算被选中的一边 |
+
+### 哪一步先算
+
+表中从上到下，优先级逐行降低。想改变顺序就加括号，例如 `(1 + 2) * 3` 得 9，`1 + 2 * 3` 得 7。
+
+| 运算 | 写法 |
+| --- | --- |
+| 读成员、取下标、调用 | `n.Width`、`data["items"][0]`、`Main.GetLine(0).GetNotes()`、`F<T>(arg)` |
+| 前缀 | `!ready`、`-offset`、`+value`、`await F()` |
+| 乘、除、取余 | `*`、`/`、`%` |
+| 加、减 | `+`、`-` |
+| 比大小、查区间、查空值 | `<`、`<=`、`>`、`>=`、`in`、`not in`、`is null`、`is not null` |
+| 比相等 | `==`、`!=` |
+| 两边都成立 | `&&` 或 `and` |
+| 至少一边成立 | `\|\|` 或 `or` |
+| 空值回退 | `a ?? b ?? c` 按 `a ?? (b ?? c)` 组合，左边有值就不计算备选项 |
+| 按条件选择 | `cond ? yes : no`，嵌套时从右边组合 |
+
+区间比较写 `lo <= x && x < hi`。把它连写成 `lo <= x < hi` 会报错。
+
+### 调用、选择器、匿名函数
+
+**先看花括号放在哪儿。**
+
+| 写法 | 用途 |
+| --- | --- |
+| `{Line: 0, JudgeTime: beat(4)}` | 选中第 0 条线、第 4 拍的候选音符。筛选条件用冒号。[填到哪里、能填哪些字段](note-selection.md) |
+| `new MovingLine { amplitude = 0.5 }` | 创建对象时给字段初值，使用等号。`{ amplitude }` 是 `{ amplitude = amplitude }` 的简写 |
+| `n => {}` | 函数体为空，什么也不执行 |
+| `n => ({})` | 函数返回一个空选择器 |
+
+选择器的键可以加双引号，如 `{"named value": x, "in": y}`。以选择器开头的独立表达式语句加一层括号，写成 `({Name: x});`，避免被读成语句块。
+
+**传参数。** `F(target, order = 2)` 先写位置参数，再写具名参数。数组元素、调用参数、方法形参和带括号的匿名形参末尾都可以留一个逗号。`F<Note>(n)` 表示带类型参数的调用。`(await F()).Name` 先等结果，再取成员。
+
+**传一段计算。** `n => n.Time` 只接一个参数，`(Note n, int i) => i` 接两个。需要多条语句时可写 `(n, i,) => { return i; }`。要立即调用整个匿名函数，写 `(n => n)(1)`。只有接收方支持时才用 `async` 匿名函数。
+
+**创建和绑定。** `new T()`、`new T {}`、`new T() {}` 都表示无参创建，同一个字段只能初始化一次。普通表达式不能省掉 `new` 写成 `T { … }`。在特定调用位置，解析器还认识 `Main.Add(obj)`、`Main.Create(T { power }, order = 2)`、`Main.Bind<T>(target, power = 2)`。使用前要查[目标端的运行接口](host.md)。语法检查通过后，还需在目标版本验证这些接口能否执行。
+
+### 文件、配置与积木的边界
+
+如果保存成功却没有输出，先按顺序检查三处。平常让编辑器维护文件关联即可。
+
+1. **看源码。** 积木和手写视图共用一份 PCS。`extra.json` 的 `scriptEvents` 指向 V4 配置，配置里的 `scripts[]` 指向脚本文件。用了条件编译时，保留完整原稿，运行时只执行被选中的分支。
+2. **看实例。** `types[]` 用稳定 ID 关联类型和输入，`startup[]` 保存启动实例，`bindings[]` 负责把行为绑到已有对象。检查是否选错类型、实例是否开启、筛选条件有没有匹配到对象。
+3. **看输入。** 确认实例是否覆盖了默认值，是否启用了参数轨道。轨道可以按拍或秒取样。数值事件有起止位置和起止值，按类型可用阶梯、线性或缓动插值。运行中字段的变化不会改写配置中的默认输入。
+
+谱面区块 `Block` 保存一组对象，脚本里的 `{ … }` 可以是语句块，界面上的积木用来编辑脚本。参见[流程图、补全与诊断](callbacks.md#流程图补全与诊断)。
 
 ## 内联 Rust 回调
 
-在支持 Rust 回调的 Windows 编辑器和游玩端中，将 `unsafe void OnBeat()` 或 `unsafe void OnUpdate()` 直接写在 `plugin WasmProbe` 内。使用空括号和花括号函数体，文件头声明 `#request Permission.ExecuteCode`。同一个触发时机只写一次。旧稿里的 `Probe` 对应 `OnBeat`，`Frame` 对应 `OnUpdate`。
+如果只需要等待、开场提示、定时或响应按钮，普通 PCS 就能完成。下例面向 **Windows Pezeditor 脚本预览**。Android Phira-Pro Alpha.19 运行普通 PCS，不能执行内联 Rust。
+
+1. 把 `#request Permission.ExecuteCode` 写在文件头，放在所有类型之前。条件编译指令也放在文件头。
+2. 使用固定名称 `plugin WasmProbe`。要从 Rust 调用 PCS，在「实例和输入」中保留一个启用的 `WasmProbe` 独立实例。
+3. 运行草稿，审核并批准「运行代码」。下面这份脚本每拍输出「节拍 {已到}」。这里用的是 Rust 原始字符串，花括号属于文字。
 
 ```pcs
 #request Permission.ExecuteCode
@@ -74,13 +269,15 @@ plugin WasmProbe {
 }
 ```
 
-函数体可以包含嵌套块。Rust 字符串、字符和注释里的花括号属于其内容。`#request` 和条件指令写在 PCS 文件头。要写定时、异步、带参或广播处理器，使用对应的普通 PCS 回调。旧稿中同时写了帧或节拍回调和 `unsafe void OnBroadcast()` 时，编辑器会提示 Rust 广播回调不会执行。
+**何时调用？** `unsafe void OnBeat()` 每拍执行，`unsafe void OnUpdate()` 每帧执行。每种只写一次，保留空括号和花括号函数体。旧稿里的 `Probe` 对应 `OnBeat`，`Frame` 对应 `OnUpdate`。首次运行需要编译，按拍更新的内容建议放在 `OnBeat`，避免每帧重复计算。
 
-批准「运行代码」以后，脚本调用仍由游玩端检查。需要独立权限的操作，例如改判音符，还要批准对应权限。打开另一首谱后，从那一首谱重新获取音符等对象。Phira-Pro Android `2026.12.12-alpha.10` 支持普通 PCS。使用内联 Rust 的谱面可在 Windows Pezeditor 中[检查错误与权限](../editor/script-preview.md)。在同一首谱中[反复运行草稿](../editor/script-preview.md#反复运行同一份草稿)时，即使沿用了编译结果，每次也会重新初始化字段。
+**报错时先看位置。** Rust 函数体可以有嵌套块，字符串、字符和注释里的花括号按其内容读取。定时、异步、带参和广播接收用普通 PCS 回调。旧稿的 `unsafe void OnBroadcast()` 不会执行。
+
+**批准范围。** 即使通过本谱的辅助函数间接调用，目标操作也会检查自己的权限。换谱后重新获取对象。[反复运行同一份草稿](../editor/script-preview.md#反复运行同一份草稿)时，哪怕复用编译结果，字段也会重新初始化。参见[检查错误与权限](../editor/script-preview.md)。
 
 ### 在 Rust 回调中调用 PCS
 
-以下例子用于 Windows Pezeditor 的脚本预览。将 `WasmProbe` 加入启动实例，批准「运行代码」，在至少有一颗音符的谱面上运行。当列表里第一颗音符的源编号是 0 时，每拍会在日志里写出 `first-note`。每次回调都从当前谱面取对象。
+在**至少有一颗音符**的练习谱里，把上例整段换成下例。先取数组中的第一颗音符，再计算 `8 - 3`。如果第一颗的源编号是 0，且差值是 5，每一拍都应见到 `first-note`。
 
 ```pcs
 #request Permission.ExecuteCode
@@ -101,108 +298,25 @@ plugin WasmProbe {
 }
 ```
 
-| 要做的事 | Rust 函数体内的写法 |
+这里 `y` 写在 `x` 前面，参数按名字传入，所以结果仍是 `x - y`。`pcs_index` 需要有效下标，空谱不能直接取第 0 颗。
+
+| 想做什么 | Rust 函数体内的写法 |
 | --- | --- |
-| 调用全局函数或选择重载 | `pcs_call("Sin", &[PcsValue::Int(30)])` 使用角度。传弧度时再给第二个参数 `PcsValue::Bool(true)`。 |
-| 调用本实例的同步方法 | `pcs_call("Difference", &[PcsValue::Int(9), PcsValue::Int(4)])` 返回整数 5。上例用参数名调整了传入顺序。 |
-| 调用对象的方法 | 先用 `let line = pcs_call("Main.GetLine", &[PcsValue::Int(0)]);` 取第一条判定线，再用 `pcs_call_on(&line, "GetNotes", &[])` 取这条线的音符。 |
-| 指定判定结果 | `let grade = pcs_get("JudgeResult.Perfect");` 取枚举值。`pcs_call_on(&first, "ResolveNow", &[grade]);` 会改判，需要另行声明并批准 `Permission.Score`。 |
-| 运行独立 PCS 模块 | `pcs_code(r#"plugin Module { void Run() { Log.Info("ok"); } }"#);` 只接受预先检查的源码字面量。 |
+| 用角度计算正弦 | `pcs_call("Sin", &[PcsValue::Int(30)])`。若数字表示弧度，再传第二个参数 `PcsValue::Bool(true)` |
+| 按位置调用本实例的同步方法 | `pcs_call("Difference", &[PcsValue::Int(9), PcsValue::Int(4)])` 得到整数 5 |
+| 调用对象方法 | 用 `let line = pcs_call("Main.GetLine", &[PcsValue::Int(0)]);` 取第一条线，再用 `pcs_call_on(&line, "GetNotes", &[])` 取这条线上的音符 |
+| 给尚未判定的音符指定结果 | `let grade = pcs_get("JudgeResult.Perfect");` 取得枚举值，`pcs_call_on(&first, "ResolveNow", &[grade]);` 提交即时判定。须另行声明并批准 `Permission.Score`。已判音符请查[改判与撤销](judgement.md#改判与撤销) |
+| 运行独立 PCS 模块 | `pcs_code(r#"plugin Module { void Run() { Log.Info("ok"); } }"#);` 只接受预先检查的源码字面量 |
 
-**要等待结果时**，把 `await Time.Sleep(...)` 或 `await BroadcastAndWait(...)` 写在允许等待的普通 PCS 回调或 `async Task` 函数中。同步 Rust 回调可以用 `pcs_call("Broadcast", …)` 发送消息，接收者稍后执行。见[广播的派发顺序](host.md#实例间广播)。
+#### 能调用普通方法，为什么调用这些接口会失败
 
-**要处理当前触点时**，只有音符的 [`OnJudge` 判定回调](judgement.md) 能拿到这次判定的 `JudgeContext`。它的 `Resolve`、`ResolveNow`、`Consume`、[`ConsumeSlide`](judgement.md#只消耗滑动)、`ConsumeHold`、`Dispose` 和 `Reject` 都依赖这次判定。上表使用的是音符对象自身的 `ResolveNow`。
-
-**调用前检查权限和谱面资源**。读写文件和解析 JSON 需要 `Permission.File`，创建、删除控件或设置图片需要 `Permission.UI`，切换自动演奏需要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)需要 `Permission.ReflectCode`，替换谱面组件还需要 `Permission.Score`。编辑器的普通预览无法加载外部 Element 和 Block 资源。首次运行 Rust 需要编译，频繁执行的逻辑宜放在真正需要的时机，例如按拍更新时使用 `OnBeat`。
-
-## 值、字面量与类型写法
-
-| 类别 | 示例和规则 |
-| --- | --- |
-| 基本值 | `int`、`float`、`double`、`bool`、`string`，布尔字面量为 `true`、`false`。用 `var x = expr;` 推断类型。 |
-| 数字 | 十进制整数、小数、指数。可写 `48_000`、`0.125_000f`、`1e1_0d`。下划线两侧须为同一部分的数字。后缀 `f` 或 `d` 指定浮点类型。 |
-| 分数与整数 | `var p = 2/3;` 得到精确分数。转换到 `int` 时，见[分数与取整规则](time.md#三分之二拍与重复次数)。 |
-| 空值、数组、泛型 | `int? n = null;`、`int[] xs = [1, 2, 3];`、`xs[0]`、`Selector<Line>`。强类型数组在初始化、经别名或参数写入时都检查元素类型；`xs[0] = "门";` 会在写入处报错。可空变量用 `T?` 指明类型。 |
-| 字符串 | 使用双引号，支持 `\n`、`\"`、`\\` 等转义。插值写 `"第 {i} 个"`，字面花括号写 `{{`、`}}`。文件读入的原文与源码字符串的转义层级见 [JSON](json.md)。 |
-| 时间与几何 | `beat(2/3)` 构造拍时间点，`second(2.5)` 和 `sec(2.5)` 构造秒时间点。用 `in` 测试[时间区间](time.md#从第-6-拍到第-8-秒)。向量用 `vec2(x, y)`。 |
-| 正则 | 操作数位置的 `/^Main_/i` 是正则，表达式中 `a / b` 是除法。可用 `i`、`m`、`s`，同一标志只能出现一次。 |
-| 注释、命名 | `// 单行` 和 `/* 多行 */`。名字可用字母、下划线和受支持的中文，后续可含数字。保留字 `in` 不能作循环变量，`index` 可以。 |
-
-脚本还会遇到 `Beat`、`ChartTime`、`Interval`、`Vec2`、`JsonObject`、谱面对象句柄、UI 与事件类型。声明句柄只约束其类型；取得真实对象需要有效实例与对应宿主。
-
-## 语句与作用域
-
-```pcs
-plugin Scan {
-    int CountPositive(int[] values) {
-        int count = 0;
-        foreach (value in values) {
-            if (value <= 0) continue;
-            count++;
-        }
-        return count;
-    }
-}
-```
-
-| 语句 | 写法 |
-| --- | --- |
-| 条件 | `if (a) { … } else if (b) { … } else { … }`。单条语句可省花括号，`else` 绑定最近的未配对 `if`。守卫可写 `if not (ready) return;`。 |
-| 循环 | `while (条件) { … }`、`while not (done) Step();`、`for (int i = 0; i < 4; i++) { … }`。循环内可用 `break;` 和 `continue;`。 |
-| 遍历 | `foreach (Note n in notes)`、`foreach (var n in notes)` 或 `foreach (n in notes)`。后两种都按当前元素推断变量类型，在同步方法和可挂起通知里一致。变量名须避开保留字，例如 `in`、`Task`。 |
-| 返回与作用域 | `return;`、`return expr;`。花括号引入语句块，块内可以声明局部变量。当前 V4 对 `using` 语句给出语法诊断。 |
-| 写入 | `=`、`+=`、`-=`、`*=`、`/=`、`%=`、`??=`。目标可以是变量、可写成员或可写下标。`++x;`、`x++;`、`--x;`、`x--;` 用于语句和循环步进。 |
-
-### 非空绑定
-
-适用于 Windows Pezeditor Alpha.31 与 Phira-Pro Android Alpha.15 的普通 PCS。把下面的代码放在方法里，试着将 `0` 换成 `null`。
-
-```pcs
-int? count = 0;
-if (var n = count) {
-    Log.Info("连击数 {n}");
-} else {
-    Log.Info("还没有记录");
-}
-```
-
-初值为 `0` 时会打印「连击数 0」。只有按 `== null` 判断为空时才进入下一分支，JSON 的空值也遵循这个规则。`false` 和空字符串都会进入成立分支。需要再试另一个值时可接 `else if (var other = backup)`。
-
-右侧在外层作用域求值一次。变量只在成立分支里可用，等待后继续执行也能读到。外层同名变量保持原值。`if (n = count)` 不能声明变量。PCS 暂不支持 `?.`，可写 `if (var n = Pick()) { double w = n.Width; }`，其中 `Pick()` 是本谱返回音符或空值的方法。
-
-字段和普通局部变量在声明时要给初值。遇到 `int 次数;` 末尾的报错，可改为 `int 次数 = 0;`。泛型最多嵌套 32 层，同一条类型路径上的泛型和数组合计最多 64 层。不同参数各自计算。
-
-## 表达式与优先级
-
-以下从高到低，同一行用括号可明确求值顺序。
-
-| 运算 | 示例 |
-| --- | --- |
-| 成员、下标、调用 | `n.Width`、`data["items"][0]`、`Main.GetLine(0).GetNotes()`、`F<T>(arg)` |
-| 前缀 | `!ready`、`-offset`、`+value`、`await F()` |
-| 乘除余、加减 | `a * b / c % d`；下一层是 `a + b - c` |
-| 关系与范围 | `< <= > >=`、`in`、`not in`、`is null`、`is not null`。范围判断写 `lo <= x && x < hi`。 |
-| 相等 | `==`、`!=` |
-| 逻辑与、逻辑或 | `&&` 或 `and`，下一层是 `\|\|` 或 `or`。两者均短路。 |
-| 空值回退 | `a ?? b` 仅在左值为空时计算右侧，向右结合。 |
-| 条件选择 | `cond ? yes : no` 只计算选中的分支，向右结合。 |
-
-### 调用、选择器、匿名函数
-
-位置实参在前，命名实参在后，命名实参用等号，例如 `F(target, order = 2)`。数组元素、调用实参、方法形参和带括号的匿名形参可带一个尾逗号。可空类型 `T?`、回退运算 `??` 与条件表达式 `?:` 各有独立语法。
-
-选择器使用冒号，例如 `{Line: 0, JudgeTime: beat(4)}`。对象初始化使用等号，例如 `new MovingLine { amplitude = 0.5 }`。裸名初始化项 `{ amplitude }` 等价于 `{ amplitude = amplitude }`。`new T()`、`new T {}`、`new T() {}` 都表示无参创建；字段名不能重复。在普通表达式中不能单独写创建描述符 `T { … }` 来代替 `new T`。
-
-匿名函数可写 `n => n.Time`、`(Note n, int i) => i`、`(n, i,) => { return i; }`，以及宿主接受的 `async` 匿名函数。`n => {}` 是空函数体，`n => ({})` 返回空选择器。用 `(await F()).Name` 访问等待结果；用 `(n => n)(1)` 调用整个匿名函数。需要选择谱面对象时，先查[Note 筛选](note-selection.md)，不同接口接受的选择器字段不同。
-
-选择器键也可用双引号，例如 `{"named value": x, "in": y}`。以选择器开头的独立表达式语句写作 `({Name: x});`，与语句块区分。类型参数列表之后接调用的是泛型调用，例如 `F<Note>(n)`；要做一组大小比较时，用 `&&` 分开两个布尔条件。
-
-### 文件、配置与积木的边界
-
-源码保存声明与处理函数。Pezeditor 的项目和导出谱面共用一份 PCS，积木与手写入口编辑同一份脚本。谱面 `extra.json` 的 `scriptEvents` 指向 V4 配置，`scripts[]` 记录 PCS 文件。`types[]` 关联类型和输入的稳定 ID，`startup[]` 保存启动实例，`bindings[]` 将行为绑定到已有对象。编辑器保存时维护这些关联。参数轨道的时基可以是拍或秒，数值事件使用起止位置与起止值，插值按类型可用阶梯、线性或缓动。游戏运行中的实例字段与配置中的默认输入分别保存。
-
-选择器是表达式，`Block` 对象组是谱面配置，方法中的 `{ … }` 是语句块。工作台操作见[流程图、补全与诊断](callbacks.md#流程图补全与诊断)。
+- **需要等待。** 把 `await Time.Sleep(...)` 或 `await BroadcastAndWait(...)` 放在允许等待的普通 PCS 回调或 `async Task` 方法里。同步 Rust 回调可以用 `pcs_call("Broadcast", …)` 发送消息，接收者稍后执行。见[广播的派发顺序](host.md#实例间广播)。
+- **需要当前判定。** 只有音符的 [OnJudge](judgement.md) 能拿到本次 `JudgeContext`。上下文里的 `Resolve`、`ResolveNow`、`Consume`、[ConsumeSlide](judgement.md#只消耗滑动)、`ConsumeHold`、`Dispose` 和 `Reject` 都要依赖这次判定。上表调用的 `ResolveNow` 属于音符对象本身。
+- **缺少授权或资源。** 读写文件和解析 JSON 要 `Permission.File`，创建、删除控件或设置图片要 `Permission.UI`，切换自动演奏要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)要 `Permission.ReflectCode`，替换谱面组件还要 `Permission.Score`。普通编辑器预览无法加载外部 Element 和 Block 资源。
 
 ## 按任务找语法
 
-查文件头与委托，用[预处理指令](preprocessing.md)。查签名，用[回调表](callbacks.md)或[成员索引](members.md)。需要能照做的范例，从[常见脚本任务](tasks.md)进入。
+- 想指定脚本的加载顺序、切换条件分支或转交事件，查[预处理指令](preprocessing.md)。
+- 想知道事件在什么时候发生、需要什么参数，查[回调表](callbacks.md)。
+- 想知道一个音符能读什么、改什么，查[成员索引](members.md)。
+- 想照着做按钮、暂停、改判或读文件，选一个[常见脚本任务](tasks.md)。

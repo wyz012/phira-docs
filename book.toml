@@ -8,7 +8,8 @@ title = "Pezeditor · Phira 文档"
 extra-watch-dirs = ["po"]
 
 [output.html]
-additional-js = ["search-zh.js", "docs-edit.js"]
+additional-css = ["guide.css"]
+additional-js = ["search-zh.js", "guide.js", "docs-edit.js"]
 
 [output.html.fold]
 enable = true    # whether or not to enable section folding

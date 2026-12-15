@@ -34,6 +34,11 @@ assert.equal((await get('/_docs/publish',{cookie,origin:root,'content-type':'app
 assert.equal(calls,1)
 assert.equal(await (await get('/editor/web')).text(),'live:editor/web.html')
 assert.equal(await (await get('/pcs/')).text(),'live:pcs/index.html')
+assert.equal((await get('/old?search=pcs')).headers.get('location'),root+'/old/?search=pcs')
+assert.equal(await (await get('/old/pcs/reference',{cookie})).text(),'fallback')
+assert.equal(await (await get('/old/searchindex-archive.js')).text(),'fallback')
+assert.equal((await get('/old/_docs/publish',{cookie},'POST')).status,405)
+assert.equal(calls,1)
 globalThis.fetch=async()=>{throw Error('offline')}
 assert.equal(await (await get('/editor/web')).text(),'fallback')
 console.log('Passed: callback binding, PKCE, scope, local return, cookies, write guard, routes and offline fallback')
