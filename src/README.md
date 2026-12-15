@@ -1,12 +1,12 @@
 # Pezeditor 与 Phira 文档
 
-**第一次做谱？** 从[四个音符的练习](editor/workflow.md)开始。拿一首熟悉的歌，先让四个音符按顺序经过判定线，再把它打包成能在游戏里打开的 `.pez`。这一遍不用写代码。
+[Pezeditor 使用指南](editor/workflow.md)从一份四音练习谱讲起，介绍对拍、放音符、编辑判定线和导出 `.pez`。
 
-**想学 PCS？** 从[让脚本说一句话](pcs/index.md)开始。每一课都有可以运行的完整代码、预期输出和一个可以自己改的地方。喜欢拖积木也可以直接[从空谱搭一个循环](pcs/block-project.md#从空谱搭一个计数循环)。
+给谱面加交互，可以[用积木搭一个循环](pcs/block-project.md#从空谱搭一个计数循环)，也可以[用 PCS 写开场回调](pcs/index.md)。两种方式共用一份脚本。
 
 ## 我已经有谱了
 
-| 现在想做什么 | 直接去这里 |
+| 任务 | 相关章节 |
 | --- | --- |
 | 打开别人的谱，留一份自己的副本 | [导入已有谱面](editor/projects.md#导入已有谱面) · [保存与备份](editor/export.md) |
 | 对齐音乐，查为什么越播越偏 | [调 BPM 和音乐偏移](editor/projects.md#从自己的音乐开始) |
@@ -15,7 +15,7 @@
 | 找一个脚本例子，查一个函数怎么用 | [按用途找例子](pcs/tasks.md) · [语法速查](pcs/reference.md) · [方法和属性](pcs/members.md) |
 | 脚本没反应，想看哪里出错 | [按现象排查](pcs/debug.md) · [运行草稿和权限](editor/script-preview.md) |
 
-电脑上用[桌面版下载页](https://download.pezeditor.de/)。在线编辑须登录并已获授权，试玩仍可直接进入。用手机时请横屏。
+[下载桌面版](https://download.pezeditor.de/)。在线编辑须登录并已获授权，试玩仍可直接进入。用手机时请横屏。
 
 ## 旧版与资料
 
