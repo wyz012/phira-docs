@@ -194,7 +194,23 @@ if (count > 0) {
 
 从 Windows Pezeditor Alpha.43 的脚本预览和 Android Phira-Pro Alpha.19 起，直接取长度或固定下标时，运行器可以省去整份数组的构造。数组越界仍会报错。不同判定线可能有相同的 `SourceIndex`，需要操作音符时请保留音符对象。
 
-需要遍历同一批音符时，用 `var notes = Main.GetJudgedNotes();` 保存这一次的顺序。撤销后重新打中，音符会按新的结算时刻入池。脚本跳转会创建新的运行代，请在跳转后重新查询，别沿用旧对象。
+### 同一批音符，读一次就够了
+
+比如要比较最早和最近判完的两颗音符，可以把它们从同一份数组里取出来。只有一颗时，首尾就是同一颗。
+
+```pcs
+var notes = Main.GetJudgedNotes();
+if (notes.Length > 0) {
+    var first = notes[0];
+    var last = notes[notes.Length - 1];
+}
+```
+
+假设先打中 A，再打中 B，保存的 `notes` 里就是 A、B。撤销 A 的判定并重新打中后，原数组仍是 A、B，再调一次 `Main.GetJudgedNotes()` 才会得到 B、A。
+
+数组记住的是**哪些音符、什么顺序**。里面的 `Note` 仍指向本局那颗音符。想比较改判前后的档位，要在改判前单独存下 `first.GetJudgement()` 的结果。脚本跳转后请重新查询，旧对象已经失效。
+
+从 Windows Pezeditor Alpha.49 的脚本预览和 Android Phira-Pro Alpha.20 起，如果上一份数组已经用完，下一次读取可以复用它占用的内存。保留两份数组时，两份仍各自独立。`foreach` 每次都要执行循环体，大谱上别在每一帧遍历全部已判音符。只想响应新判定时，用 `OnJudged`。
 
 ## 跳回判定发生前
 
