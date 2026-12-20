@@ -17,6 +17,8 @@
   - [变量和类型](pcs/language.md)
   - [判断和循环](pcs/flow.md)
   - [方法、参数和返回值](pcs/methods.md)
+  - [类、接口和继承](pcs/objects.md)
+  - [加载时裁切和子谱 Block](pcs/cuts.md)
   - [分数拍、秒与定时](pcs/time.md)
   - [脚本没反应怎么办](pcs/debug.md)
   - [用积木写谱面脚本](pcs/block-project.md)
