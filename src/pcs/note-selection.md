@@ -8,7 +8,7 @@
 
 ```pcs
 note WatchChord {
-    override void OnJudged(JudgedEvent e) {
+    override void AfterJudge(JudgedEvent e) {
         int index = e.Note.SourceIndex;
         Log.Info("和弦中的音符 {index} 已结算");
     }
@@ -37,7 +37,7 @@ note WatchChord {
 #request Permission.Score
 
 note FocusNote {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         this.Width = 1.25;
     }
 
@@ -49,7 +49,7 @@ note FocusNote {
 }
 ```
 
-在 `OnJudge` 里，`this` 和 `ctx.Note` 指向同一颗音符。需要查看判定结束时的快照时，用 `OnJudged` 里的 `e.Note`。需要只显式结算这颗音符时，可在持有绑定的方法中调用 `this.ResolveNow(result)`，返回 `void`。要从 `OnJudge` 传回一个决策，写 `return ctx.ResolveNow(result);`。
+在 `OnJudge` 里，`this` 和 `ctx.Note` 指向同一颗音符。需要查看判定结束时的快照时，用 `AfterJudge` 里的 `e.Note`。需要只显式结算这颗音符时，可在持有绑定的方法中调用 `this.ResolveNow(result)`，返回 `void`。要从 `OnJudge` 传回一个决策，写 `return ctx.ResolveNow(result);`。
 
 行为自身的字段可以用裸名，`this.Helper()` 优先调用行为中同名的脚本方法。插件可从 `Main.GetNotes()` 或 `Main.GetLine(0).GetNotes()` 取得音符。使用 `this` 需要含绑定音符句柄的实验性 V4 游戏构建。
 
@@ -59,7 +59,7 @@ note FocusNote {
 
 ```pcs
 plugin WidenPhrase {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         foreach (Note n in Main.GetLine(0).GetNotes()) {
             if (n.Time >= 12.0 && n.Time < 16.0) {
                 n.Width = 1.25;

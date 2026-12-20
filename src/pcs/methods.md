@@ -10,7 +10,7 @@ plugin Lesson {
         return x + by;
     }
 
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         int a = Add(3);
         int b = Add(3, 2);
         int c = Add(3, by = 4);
@@ -35,7 +35,7 @@ plugin Lesson {
 
 `int Add(int x, int by = 1)` 里，方法名前面的 `int` 是返回值类型，括号里的两个 `int` 是参数类型。执行到 `return x + by;` 时，方法结束，结果交给调用方。例如 `int b = Add(3, 2);` 会把 5 存进 `b`。
 
-`OnScriptRunStart` 是运行端在脚本启动时调用的回调。它前面的 `void` 表示没有返回值。
+`OnChartStart` 是运行端在脚本启动时调用的回调。它前面的 `void` 表示没有返回值。
 
 只有一条返回表达式时，整个 `Add` 方法可以简写成一行。两种定义保留其一。
 

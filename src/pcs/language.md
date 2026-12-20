@@ -6,7 +6,7 @@
 
 ```pcs
 plugin Lesson {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         int goal = 4;
         int placed = 1;
         var left = goal - placed;
@@ -53,7 +53,7 @@ plugin Lesson {
         Log.Info("累计 {total}，本次 {current}");
     }
 
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         Count();
         Count();
     }

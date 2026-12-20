@@ -1,5 +1,7 @@
 # 读取 JSON 对象
 
+在源码里输入 `Dict` 后按 **Ctrl + 空格**，选择 `Dictionary → JsonObject（只读字典）`。实际插入的是 `JsonObject`。可以读 `.Count`、`.Keys`，也可以用 `.ContainsKey("title")` 检查键。这个类型不支持 `Add`、`Remove` 或写入下标。
+
 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。**每次下标访问也返回一个 `JsonObject` 节点**，无论节点装的是对象、数组、字符串、数字、布尔值还是空值。可以先连续取下标，再由接收变量、参数或返回值的类型决定如何转换。内联和文件读取都需要声明 `#request Permission.File` 并由玩家批准当前谱面版本。[授权、路径和撤销](files.md)
 
 假设谱面内的 `story/intro.json` 内容如下：
@@ -11,7 +13,7 @@
 ```pcs
 #request Permission.File
 plugin Story {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         JsonObject intro = Json.Parse(File.ReadText("story/intro.json"));
         string title = intro["title"];
         JsonObject firstChapter = intro["chapters"][0];
@@ -51,7 +53,7 @@ plugin Story {
 ```pcs
 #request Permission.File
 plugin Options {
-    override void OnChartLoad(RunEvent e) {
+    override void AfterChartLoad(RunEvent e) {
         JsonObject cfg = Json.Parse("{{\"enabled\":true,\"label\":\"3\"}}");
         if (cfg["enabled"] == true && "3" == cfg["label"]) {
             Log.Info("节拍器已启用");

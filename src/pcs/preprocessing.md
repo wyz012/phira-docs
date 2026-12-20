@@ -1,6 +1,6 @@
 # 条件编译、加载顺序与覆写
 
-文件头控制生效的权限、加载顺序与源码分支。本页定义指令和委托规则。Pezeditor 目前为一张谱保存一份 PCS 源码；下文同时给出 V4 文件加载器与历史 `scripts[]` 清单的兼容规则。
+文件头控制生效的权限、加载顺序与源码分支。本页定义指令和委托规则。主谱包可以在 `scripts[]` 中登记多份 PCS 源码。只有一份文件可以包含内联 Rust。每份文件的 `#if` 使用自己的文件头选项。
 
 ## 文件头先处理
 
@@ -11,9 +11,9 @@
 #endif
 
 plugin Intro {
-    override EventFlow OnScriptRunStart(RunEvent e) {
+    override EventFlow OnChartStart(RunEvent e) {
         Log.Info("开始");
-        return base.OnScriptRunStart(e);
+        return base.OnChartStart(e);
     }
 }
 ```
@@ -63,7 +63,7 @@ plugin Intro {
 
 ### 显式覆写和尾部委托
 
-宿主回调统一用 `override`。有决定权的回调使用回调表规定的同步返回类型。示例中的 `return base.OnScriptRunStart(e);` 适用于返回 `EventFlow` 的决定链，会把这一次派发交给下一位处理者并直接向上传递结果。没有后续处理者时结果为 `EventFlow.Continue`。宿主会保留已经派发的位置。
+宿主回调统一用 `override`。有决定权的回调使用回调表规定的同步返回类型。示例中的 `return base.OnChartStart(e);` 适用于返回 `EventFlow` 的决定链，会把这一次派发交给下一位处理者并直接向上传递结果。没有后续处理者时结果为 `EventFlow.Continue`。宿主会保留已经派发的位置。
 
 对于判定覆写，写 `return base.OnJudge(ctx);` 可委托到下一判定处理者，链末调用游戏基础判定。已自行决定结果的路径可以直接返回合法结果。每条委托路径都必须以直接返回结束，最多调用一次，并传入当前方法未经重新赋值的原形参。错名、传其他事件、保存委托结果后继续执行、在普通方法中调用 `base` 均报错。形参名可由作者选择。
 

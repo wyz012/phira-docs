@@ -6,7 +6,7 @@
 
 ```pcs
 plugin Lesson {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         var notes = Main.GetLine(0).GetNotes();
         int count = notes.Length;
         if (count == 0) {
@@ -34,7 +34,7 @@ plugin Lesson {
 
 ```pcs
 plugin Lesson {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         int count = 0;
         foreach (Note n in Main.GetLine(0).GetNotes()) {
             count += 1;
@@ -56,7 +56,7 @@ plugin Lesson {
 
 ```pcs
 plugin Lesson {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         var notes = Main.GetLine(0).GetNotes();
         if (notes.Length >= 3) {
             var targetNote = notes[2];
@@ -77,7 +77,7 @@ plugin Lesson {
 
 ```pcs
 plugin Lesson {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         for (int i = 1; i <= 3; i++) {
             Log.Info("第 {i} 次");
         }
@@ -93,7 +93,7 @@ plugin Lesson {
 
 ```pcs
 plugin Lesson {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         int? best = 0;
         if (var value = best) {
             Log.Info("已有记录 {value}");

@@ -2,7 +2,9 @@
 
 PCS 用来控制谱面里的事件和交互。例如，脚本启动时可以写一条日志，某个拍点可以改变音符宽度，点按钮时可以暂停谱面。
 
-下面用 Windows Pezeditor Alpha.47 自带的脚本预览写一条日志，无需启动游戏或申请权限。请用[练习项目](../editor/workflow.md)的空白脚本，以免覆盖作品里的代码。使用积木时见[积木入门](block-project.md)。
+下面用 Windows Pezeditor 自带的脚本预览写一条日志，无需启动游戏或申请权限。请用[练习项目](../editor/workflow.md)的空白脚本，以免覆盖作品里的代码。使用积木时见[积木入门](block-project.md)。
+
+如果字太小，在源码区按 **Ctrl + =** 放大，**Ctrl + -** 缩小，**Ctrl + 0** 恢复。也可以从「更多」调整字号。
 
 ## 写一条开场日志
 
@@ -11,7 +13,7 @@ PCS 用来控制谱面里的事件和交互。例如，脚本启动时可以写�
 
 ```pcs
 plugin Lesson {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         Log.Info("谱面准备好了");
     }
 }
@@ -29,7 +31,7 @@ plugin Lesson {
 
 `plugin Lesson` 定义了一个名叫 `Lesson` 的插件。第 4 步创建的实例负责接收事件。只写定义，没有实例，代码可以通过检查，但启动时不会有任何输出。创建了两个实例，同一句日志就会出现两次。
 
-实例启动时，运行端会调用 `OnScriptRunStart`。这种由事件触发的方法叫回调。`override void` 和 `RunEvent e` 是这个回调规定的写法，其他事件的参数见[回调表](callbacks.md)。
+实例启动时，运行端会调用 `OnChartStart`。这种由事件触发的方法叫回调。`override void` 和 `RunEvent e` 是这个回调的完整写法，其他事件的参数见[回调表](callbacks.md)。
 
 花括号里的 `Log.Info("谱面准备好了");` 把引号中的文字写入日志。语句末尾用半角分号。实例已经添加却没有日志时，见[脚本排错](debug.md)。
 

@@ -1,48 +1,80 @@
 # 回调与自动补全
 
-宿主回调统一声明 `override`，包括定时、布局绑定处理器和补丁。普通辅助函数使用自己的名称和返回类型。下表的五类是 `plugin`、`line`、`note`、`noise`、`block`，表示编辑器允许的声明类型。
-
-| 回调 | 类型 | 参数 | 支持的形式 |
-| --- | --- | --- | --- |
-| OnChartLoad | 全部五类 | RunEvent | override void、override Task、override async Task |
-| OnPauseMenuEnter、OnPauseMenuExit | 全部五类 | RunEvent | override void |
-| InPauseMenu | 全部五类 | FrameEvent | override void |
-| OnBeat | 全部五类 | BeatEvent | override void |
-| OnSeeked | 全部五类 | SeekEvent | override void |
-| OnBroadcast | 全部五类 | BroadcastDetails | override void、override Task、override async Task |
-| OnScriptRunStart | 全部五类 | RunEvent | override void、override Task、override async Task、override EventFlow |
-| OnStop | 全部五类 | RunEvent | override void、override EventFlow |
-| OnAttach、OnDetach | 全部五类 | BindingEvent | override void、override EventFlow |
-| OnActivate、OnDeactivate | 全部五类 | ActivationEvent | override void、override EventFlow |
-| OnUpdate | 全部五类 | FrameEvent | override void、override Task、override async Task、override EventFlow |
-| OnJudged | 全部五类 | JudgedEvent | override void、override Task、override async Task、override EventFlow |
-| OnJudge | note | JudgeContext | override JudgeDecision |
-| OnStatsChanged | 全部五类 | StatsChangedEvent | override void |
-
-`OnJudge` 限定为 `note`。表中允许声明的形式需要游戏宿主事件及已激活的接收实例。编译通过后，还要在目标构建里验证 `OnStop`、`OnAttach`、`OnDetach`、`OnActivate`、`OnDeactivate`、`OnUpdate` 对实际对象的派发。`OnJudged` 只沿[绑定音符或显式订阅](note-selection.md)发送。`OnJudge` 的运行条件见[触点判定](judgement.md)。
-
-### 加载谱面与暂停菜单
-
-`OnChartLoad` 在新谱面会话成功进入时执行一次，适合只为这份谱面做一次的初始化。`OnScriptRunStart` 在脚本实例开始一轮运行时执行，首次进入时排在 `OnChartLoad` 之后。重开和跳转会开启新一轮脚本运行，后绑定的音符行为在就绪时运行自己的 `OnScriptRunStart`。
-
-当前 Phira-Pro 向已启动的插件和已绑定的音符行为派发 `OnScriptRunStart`。插件还可用 `override EventFlow` 延续或停止插件的启动处理链。
-
-玩家打开暂停菜单时触发一次 `OnPauseMenuEnter`。菜单显示期间，每个界面渲染帧触发一次 `InPauseMenu`，`e.Time.Seconds` 保持暂停时的谱面时间。继续、重开或返回会让原实例收到一次 `OnPauseMenuExit`。这三个菜单通知写作 `override void`。任务在两种暂停下的运行规则见[脚本暂停谱面](session-pause.md#判定与原生菜单)。
-
-需要跳转谱面时间时，在 `OnScriptRunStart` 或普通玩法回调中调用 `Playback.SeekSeconds`、`Playback.SeekBeat`。在上述四个生命周期通知里直接调用会触发脚本错误。暂停通知出错时，原生菜单仍可操作。
+想在开局时做一件事，可以先试下面的插件。把它加到「实例和输入」，在脚本预览中启动，再重开一次。输出里应当有两次「开场」，只有一次「准备」和「就绪」。
 
 ```pcs
-plugin MenuStatus {
-    override void OnChartLoad(RunEvent e) { Log.Info("谱面已加载"); }
-    override void OnPauseMenuEnter(RunEvent e) { Log.Info("打开暂停菜单"); }
-    override void InPauseMenu(FrameEvent e) { }
-    override void OnPauseMenuExit(RunEvent e) { Log.Info("离开暂停菜单"); }
+plugin FirstRun {
+    override BeforeChartLoad { Log.Info("准备"); }
+    override AfterChartLoad { Log.Info("就绪"); }
+    override OnChartStart { Log.Info("开场"); }
 }
 ```
 
+### 加载谱面与暂停菜单
+
+- **准备**　权限决定后，`BeforeChartLoad` 可以查谱面选项、元数据和 BPM。此时判定线、音符还没有建立。
+- **就绪**　需要拿音符或绑判定线的初始化写在 `AfterChartLoad`。
+- **开场**　每次正式开局触发 `OnChartStart`。重开会清掉旧实例、静态字段、动态控件、计时器、任务和分数。把每局都要做的事放在这里。
+- **回溯**　例如 10 秒的音符在 10.07 秒才打中，回到 10.05 秒时这次判定撤回，窗口内还能再打。若在 10.05 秒就已生效，回到这一刻仍保留。用 `OnChartSeek` 处理跳转，不会重发开场，也不会逐条重放历史命中。
+
+`Main.Pause()` 停谱面时钟。打开玩家暂停菜单是另一个动作。菜单打开时触发 `OnPauseMenuEnter`，显示期间触发 `OnPauseMenuUpdate`，退出时只触发一次 `OnPauseMenuExit`。三个事件共用 `PauseMenuEvent e`。在退出事件读 `e.Action`，区分继续、重开、退出和没有动作。进入时允许等待，菜单关闭会取消还没做完的菜单任务。更多例子见[脚本暂停谱面](session-pause.md#判定与原生菜单)。
+
+`BeforeChartSeek` 和 `BeforeChartExit` 返回 false 能拦下脚本请求。玩家的退出、重开和撤销授权始终可用。同步决定结算用 `BeforeChartFinish`。判定完成后用 `AfterJudge`，后续改判和撤销看 `OnJudgementChanged`，重打命中才再次收到判定通知。
+
+## 回调表
+
+每个回调都写 `override`。下面列出可声明的签名，实际收到通知还要看宿主、绑定和授权。「全部」指 plugin、line、note、noise 和 block。参数不用时可省略。写等待时建议明写 `Task`。同一事件的处理顺序可用 `[Priority(-0.5)]` 提前，数值小的先执行，未写时为 0，同值按注册顺序。这与判定的 JudgePriority 分开。
+
+| 回调 | 可声明的位置 | 参数类型 | 返回形式 |
+| --- | --- | --- | --- |
+| `OnChartPause` | plugin | RunEvent | void |
+| `OnChartResume` | plugin | RunEvent | void |
+| `OnChartFinish` | plugin | RunEvent | void |
+| `OnChartExit` | plugin | RunEvent | void |
+| `OnNoteHit` | plugin | JudgedEvent | void |
+| `OnNoteMissed` | plugin | JudgedEvent | void |
+| `OnJudgementChanged` | plugin | JudgedEvent | void |
+| `OnLineCreated` | plugin | ChartObjectEvent | void |
+| `OnLineDestroyed` | plugin | ChartObjectEvent | void |
+| `OnNoteCreated` | plugin | ChartObjectEvent | void |
+| `OnNoteDestroyed` | plugin | ChartObjectEvent | void |
+| `OnWindowShown` | plugin | WindowEvent | void |
+| `OnWindowHidden` | plugin | WindowEvent | void |
+| `OnControlClick` | plugin | TouchEvent | void |
+| `OnControlDrag` | plugin | TouchEvent | void |
+| `OnTouchDown` | plugin | TouchEvent | void |
+| `OnTouchMove` | plugin | TouchEvent | void |
+| `OnTouchUp` | plugin | TouchEvent | void |
+| `OnTouchCancelled` | plugin | TouchEvent | void |
+| `OnKeyDown` | plugin | KeyEvent | void |
+| `OnKeyUp` | plugin | KeyEvent | void |
+| `BeforeChartLoad` | plugin | RunEvent | void |
+| `AfterChartLoad` | 全部 | RunEvent | void、Task、async Task |
+| `OnPauseMenuEnter` | 全部 | PauseMenuEvent | void、Task、async Task |
+| `OnPauseMenuUpdate` | 全部 | PauseMenuEvent | void |
+| `OnPauseMenuExit` | 全部 | PauseMenuEvent | void |
+| `OnBeat` | 全部 | BeatEvent | void |
+| `OnChartSeek` | 全部 | SeekEvent | void |
+| `OnBroadcast` | 全部 | BroadcastDetails | void、Task、async Task |
+| `OnStatsChanged` | 全部 | StatsChangedEvent | void |
+| `OnChartStart` | 全部 | RunEvent | void、Task、EventFlow、async Task |
+| `OnStop` | 全部 | RunEvent | void、EventFlow |
+| `OnAttach` | 全部 | BindingEvent | void、EventFlow |
+| `OnDetach` | 全部 | BindingEvent | void、EventFlow |
+| `OnActivate` | 全部 | ActivationEvent | void、EventFlow |
+| `OnDeactivate` | 全部 | ActivationEvent | void、EventFlow |
+| `OnUpdate` | 全部 | FrameEvent | void、Task、EventFlow、async Task |
+| `AfterJudge` | plugin、note | JudgedEvent | void、Task、EventFlow、async Task |
+| `OnJudge` | note | JudgeContext | JudgeDecision |
+| `OnOptionsChanged` | plugin | OptionsEvent | void |
+| `OnPermissionChanged` | plugin | PermissionEvent | void |
+| `BeforeChartSeek` | plugin | SeekEvent | bool |
+| `BeforeChartExit` | plugin | RunEvent | bool |
+| `BeforeChartFinish` | plugin | RunEvent | bool |
+
 ## 同次派发和等待
 
-允许挂起的回调可声明为 `override Task` 或 `override async Task`，两种都能 `await`。普通 `override Task` 遇到未完成的等待时，后续接收者可以接着执行。`override async Task` 使同次派发的后续接收者等这一组完成。等待期间游戏继续更新，谱时正常流逝，其他批次可继续派发。修饰符依次写 `override`、`async`、`Task`。同步判定、暂停菜单通知和补丁仍应同步完成。[积木等待示例](block-project.md#用两个事件观察等待) · [同刻定时器示例](time.md#同一拍有两个回调)
+允许挂起的回调可声明为 `override Task` 或 `override async Task`，两种都能 `await`。普通 `override Task` 遇到未完成的等待时，后续接收者可以接着执行。`override async Task` 使同次派发的后续接收者等这一组完成。等待期间游戏继续更新，谱时正常流逝，其他批次可继续派发。修饰符依次写 `override`、`async`、`Task`。判定决策、菜单更新和菜单退出必须同步完成。[积木等待示例](block-project.md#用两个事件观察等待) · [同刻定时器示例](time.md#同一拍有两个回调)
 
 定时器按预定谱面时间从早到晚派发。用拍和秒声明的回调换算后同刻，归入同一批。实例顺序见[Order 与加载顺序](preprocessing.md#文件顺序和实例顺序)。
 
@@ -50,13 +82,13 @@ plugin MenuStatus {
 
 `OnBeat(BeatEvent e)` 报告正常播放跨过的非负整数拍，`FirstBeat` 与 `LastBeat` 均包含在内。正常从零开始时，实例启动后的首次玩法更新会报告 Beat 0。暂停、同刻更新以及因跳转略过的拍子不补发；倒回后实际重播的拍子可再次报告。
 
-成功跳到不同位置后，新一轮实例先运行同步启动，再收到 `OnSeeked(SeekEvent e)`。`From` 和 `To` 是起点和落点，`Time` 是落点的快照。重开、初次打开、位置不变或失败时不派发。`OnSeeked` 直接或经同步方法链递归跳转会被拒绝。
+成功跳到不同位置后，宿主先恢复判定记录，再发出 `OnChartSeek(SeekEvent e)`。`From` 和 `To` 是起点和落点，`Time` 是落点的快照。`e.Affected` 按撤销顺序列出受影响的记录。用 `LineIndex` 和 `SourceIndex` 找到音符，`OldValue` 是回退前的判定，`NewValue` 是恢复后的判定。没有判定时对应值为 `null`。例如撤回一次命中时，新值为 `null`。重开、初次打开、位置不变或失败时不派发。`OnChartSeek` 直接或经同步方法链递归跳转会被拒绝。
 
 `OnBroadcast(BroadcastDetails e)` 的消息字段为 `Name`、`SenderId`、`Data`。发送方式、数据范围和实例投递规则见[宿主消息接口](host.md#实例间广播)。
 
 ## 流程图、补全与诊断
 
-在「PCS 编辑 → 源码」的类型体内输入 `On` 或按 **Ctrl+空格** 查看回调。输入 `InP` 可定位逐帧暂停通知，`ctx.` 可查 `JudgeContext` 的[成员](members.md#judgecontext)。
+在「PCS 编辑 → 源码」的类型体内输入 `On` 或按 **Ctrl+空格** 查看回调。输入 `OnPauseMenuU` 可定位逐帧暂停通知，`ctx.` 可查 `JudgeContext` 的[成员](members.md#judgecontext)。
 
 先选当前方法再打开「流程图」。语法错误会在代码页标红，点「定位到出错处」可跳到行列。Enter 先确认打开的补全，再按 Enter 换行。在 `{}` 中间按 Enter 会展开代码块，左侧三角可折叠。脚本窗口有独立的 Ctrl+Z 与 Ctrl+Shift+Z。改动已配置的字段名时，解析提示会列出旧声明、输入 ID、实例值和参数轨道的引用数量。点「关联改名后的输入」可保留这些配置；类别改名时用「关联改名后的类」保存已有实例和控件回调。
 
@@ -68,7 +100,7 @@ note DefaultJudge {
 }
 ```
 
-`OnJudge` 参与判定决策，上面的实现将原始上下文交回基础判定。`OnJudged` 接收判定完成后的通知。要选择接收这次事件的音符，见[筛选和绑定目标](note-selection.md)。要选择普通覆写、立即结算或消费触点，见[候选顺序与判定时序](judgement.md)。
+`OnJudge` 参与判定决策，上面的实现将原始上下文交回基础判定。`AfterJudge` 接收判定完成后的通知。要选择接收这次事件的音符，见[筛选和绑定目标](note-selection.md)。要选择普通覆写、立即结算或消费触点，见[候选顺序与判定时序](judgement.md)。
 
 显式处理函数的名称由作者选择。编辑器还提供定时器、按钮点击、文本变化、窗口关闭、标签文本绑定、查询谓词、音乐替换准备和音频编辑的签名示例。插入方法后要在相应的定时声明、事件绑定或调用参数中使用它。补全覆盖语言登记的签名；具体回调的派发取决于所用 Phira-Pro 构建和绑定。
 

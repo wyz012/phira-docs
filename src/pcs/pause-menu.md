@@ -1,20 +1,26 @@
 # 编辑暂停菜单
 
-在 Pezeditor 的 PCS 工作台打开 V4 的「暂停菜单」页。选择现有组件可以修改动作、文字或中心位置，也可以添加按钮、添加文字标签、移除组件。保存 V4 配置后，在支持该配置的 Phira-Pro 构建中试玩。点「恢复原生菜单」可撤销自定义布局。
+在 PCS 编辑窗口打开「暂停菜单」。点「添加标签」，把文字改成「间奏」，把 X 设为 −337.5、Y 设为 225。保存后在支持该配置的 Phira-Pro 中打开暂停菜单，标签应在画面左上方，距左边和上边各四分之一。要撤掉全部改动，点「恢复原生菜单」。
 
-V4 配置使用可选的 `pauseMenu.components` 数组，数组列出实际存在的组件。省略整个 `pauseMenu` 使用原生布局。显式保存空数组会移除作者可编辑的全部组件。组件的 `action` 可选 `back`、`restart`、`continue` 或 `label`；`x` 和 `y` 为组件中心点在暂停区域的相对坐标，范围为 0 到 1。
+控件中心沿用[谱面坐标](touch.md)。中心是 (0, 0)，往右 X 增大，往上 Y 增大。老谱包的 `pauseMenu.components` 仍把这个例子保存成 `x=0.25`、`y=0.25`，编辑器负责换算。
 
-```json
-{
-  "pauseMenu": {
-    "components": [
-      {"id":"pause/continue","action":"continue","text":"继续练习"},
-      {"id":"practice-note","action":"label","text":"练习段落 B","x":0.5,"y":0.3}
-    ]
-  }
+## 点暂停后记录一次选择
+
+`Main.Pause()` 只停谱面时钟。要观察玩家进菜单和离开菜单，给插件添加这两个回调。
+
+```pcs
+plugin MenuLog {
+    override OnPauseMenuEnter { Log.Info("打开菜单"); }
+    override OnPauseMenuExit(PauseMenuEvent e) {
+        if (e.Action == PauseMenuAction.Continue) { Log.Info("继续游玩"); }
+    }
 }
 ```
 
-示例移除了原退出按钮。游戏会在左上角放置一个小型备用退出图标，第一次点按提示确认，再点一次才退出。修改原退出按钮的动作、位置或文字也会启用这个备用入口。它由游戏管理，作者不能移除或覆盖。重开和继续沿用当前游戏模式的可用条件。
+菜单显示期间运行 `OnPauseMenuUpdate`。退出时只通知一次，`e.Action` 是 `Continue`、`Restart`、`Exit` 或 `None`。进入时启动的菜单等待任务会在关闭时取消。菜单里的脚本不能跳转谱面时间。
 
-继续、重开和退出的原生 ID 分别是 `pause/continue`、`pause/restart`、`pause/back`。可以用 `UI.Get(id)` 查询实际按钮的 `Id`、`Visible`、`Enabled` 与 `Focused`。文件权限、脚本开关和备用退出分别使用宿主保留的 `pause/file-permission`、`pause/script-toggle`、`pause/fallback-back`，由游戏管理。加入自己的按钮后，可按 Tab 或方向键逐项选择、用 Enter 确认，再用触摸复查动作。[暂停回调](callbacks.md#加载谱面与暂停菜单)
+要监听原生按钮本身，用 [Button SystemUI.Pause](touch.md#改原生暂停按钮) 等按钮声明，申请 `Permission.SystemUI` 并取得玩家授权。退出按钮是 `SystemUI.Back`。按钮回调不能取消玩家的退出或重开。
+
+## 留出返回入口
+
+调整退出按钮的动作、位置、文字或移除它时，游戏保留左上角的备用退出入口。第一次点按提示确认，再点一次退出。脚本不能移除这个入口。重开是否可用仍取决于游玩模式。

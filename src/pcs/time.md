@@ -74,4 +74,4 @@ plugin Lesson {
 
 两种写法都能使用 `await`。等待期间音乐继续，其他预定时刻的定时器仍可派发。
 
-拍与秒的显式换算见 [`Time` 成员](members.md#time)，整拍和跳转通知分别见 [`OnBeat` 与 `OnSeeked`](callbacks.md#整拍跳转与广播)。同刻分批和排序见[回调等待规则](callbacks.md#同次派发和等待)。
+拍与秒的显式换算见 [`Time` 成员](members.md#time)，整拍和跳转通知分别见 [`OnBeat` 与 `OnChartSeek`](callbacks.md#整拍跳转与广播)。同刻分批和排序见[回调等待规则](callbacks.md#同次派发和等待)。

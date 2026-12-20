@@ -12,7 +12,7 @@
 | 源码保存了，为什么游戏里没反应？ | [检查实例和绑定](#文件配置与积木的边界) |
 | 怎么从桌面 Rust 回调访问音符？ | [内联 Rust](#内联-rust-回调) |
 
-PCS 区分大小写。`Log.Info`、`OnScriptRunStart` 和 `Main.GetNotes` 都要按原样拼写。下文标成「放在回调里」的代码只替换方法花括号内的部分。完整插件可以单独在练习谱里试，打开「更多 → 实例和输入」，选择示例的类型和「新建实体」，点「添加独立实例」。列表里已经有的就不用再添加。
+PCS 区分大小写。`Log.Info`、`OnChartStart` 和 `Main.GetNotes` 都要按原样拼写。下文标成「放在回调里」的代码只替换方法花括号内的部分。完整插件可以单独在练习谱里试，打开「更多 → 实例和输入」，选择示例的类型和「新建实体」，点「添加独立实例」。列表里已经有的就不用再添加。
 
 ## 类型、字段、实例与方法
 
@@ -26,7 +26,7 @@ plugin Counter {
         hits++;
     }
 
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         Count();
         Count();
         Log.Info("开场 {hits}");
@@ -38,7 +38,7 @@ plugin Counter {
 }
 ```
 
-你会先看到「开场 2」。如果谱面能放到第 8 拍，还会看到「第八拍 2」。这里的两次计数来自你写下的两次方法调用。要记录玩家实际打了哪颗音符，见[绑定音符并接收 OnJudged](note-selection.md)。
+你会先看到「开场 2」。如果谱面能放到第 8 拍，还会看到「第八拍 2」。这里的两次计数来自你写下的两次方法调用。要记录玩家实际打了哪颗音符，见[绑定音符并接收 AfterJudge](note-selection.md)。
 
 ### 插件与对象绑定 {#让谁执行这段代码}
 
@@ -77,7 +77,7 @@ plugin Counter {
 
 ### 给方法参数设默认值
 
-把下面的 `Add` 放在 `plugin` 里面，和 `OnScriptRunStart` 并排。调用时只写一个数，默认加 1。
+把下面的 `Add` 放在 `plugin` 里面，和 `OnChartStart` 并排。调用时只写一个数，默认加 1。
 
 ```pcs
 int Add(int x, int by = 1) {

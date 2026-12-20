@@ -10,6 +10,7 @@
   - [噪域、特效与视频](editor/effects.md)
   - [脚本预览与权限](editor/script-preview.md)
   - [网页制谱与试玩](editor/web.md)
+  - [发布独立排行榜](editor/ranking.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 
 - [PCS 入门 · 第一条日志](pcs/index.md)
@@ -31,6 +32,7 @@
     - [读取 JSON 对象](pcs/json.md)
     - [Traverse 与调用补丁](pcs/reflection.md)
   - [V4 语法参考](pcs/reference.md)
+    - [给玩家一个开关](pcs/options.md)
     - [条件编译、加载顺序与覆写](pcs/preprocessing.md)
     - [回调与自动补全](pcs/callbacks.md)
   - [V4 宿主接口](pcs/host.md)

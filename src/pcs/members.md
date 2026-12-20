@@ -383,7 +383,7 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 
 ```csharp
 plugin Effects {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         var n = Main.GetLine(0).GetNotes()[0];
         n.Height = 0.75;
         n.HitEffectScaleX = 1.2;

@@ -5,7 +5,7 @@
 ```pcs
 #request Permission.File
 plugin Reader {
-    override void OnScriptRunStart(RunEvent e) {
+    override void OnChartStart(RunEvent e) {
         if (File.Exists("story/intro.txt")) {
             Log.Info(File.ReadText("story/intro.txt"));
         }
