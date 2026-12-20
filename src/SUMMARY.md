@@ -31,6 +31,7 @@
     - [用脚本暂停谱面](pcs/session-pause.md)
     - [编辑暂停菜单](pcs/pause-menu.md)
     - [谱面文件权限](pcs/files.md)
+    - [用字典按名称查找和更新](pcs/dictionary.md)
     - [读取 JSON 对象](pcs/json.md)
     - [Traverse 与调用补丁](pcs/reflection.md)
   - [V4 语法参考](pcs/reference.md)

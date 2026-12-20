@@ -1,6 +1,6 @@
 # 读取 JSON 对象
 
-在源码里输入 `Dict` 后按 **Ctrl + 空格**，选择 `Dictionary → JsonObject（只读字典）`。实际插入的是 `JsonObject`。可以读 `.Count`、`.Keys`，也可以用 `.ContainsKey("title")` 检查键。这个类型不支持 `Add`、`Remove` 或写入下标。
+读 JSON 时，输入 `JsonO` 后按 **Ctrl + 空格**，选择 `JsonObject`。可以读 `.Count`、`.Keys`，也可以用 `.ContainsKey("title")` 检查键。要新增、修改或删除记录，请用[可写字典](dictionary.md)。
 
 `Json.Parse(string text)` 从文本读取一个 JSON 对象，返回 `JsonObject`。**每次下标访问也返回一个 `JsonObject` 节点**，无论节点装的是对象、数组、字符串、数字、布尔值还是空值。可以先连续取下标，再由接收变量、参数或返回值的类型决定如何转换。内联和文件读取都需要声明 `#request Permission.File` 并由玩家批准当前谱面版本。[授权、路径和撤销](files.md)
 
