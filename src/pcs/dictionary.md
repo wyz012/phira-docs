@@ -98,3 +98,31 @@ string title = labels[7][true];
 每本字典最多 4096 项。字符串键的 UTF-8 编码最多 4096 字节。取出全部键、值和遍历都消耗运行预算，反复读取同一项时直接按键查询即可。
 
 字典保存在这次脚本运行的内存中。它本身不要求文件权限，不能用来绕过宿主对象的授权。要从文件读 JSON，请看[读取 JSON 对象](json.md)。旧的 `Dictionary<object>` 仍然不能使用。
+
+## 让多个插件共享选曲状态 {#global}
+
+从 Pezeditor Alpha.61 和 Phira-Pro Alpha.28 起，可直接把带初值的字段写进普通命名空间。比如在主菜单和选曲页之间共享解锁状态。
+
+```csharp
+namespace Global {
+    Dictionary<string, bool> Unlock = new() {
+        "Song_DS": false,
+        "Song_A": false
+    };
+    int MenuID = 0;
+}
+
+plugin Menu {
+    override OnChartStart {
+        Global.Unlock["Song_DS"] = true;
+        Global.MenuID++;
+        bool unlocked = Global.Unlock["Song_DS"];
+        int page = Global.MenuID;
+        Log.Info("第 {page} 页，已解锁 {unlocked}");
+    }
+}
+```
+
+第一次开场会显示「第 1 页，已解锁 true」。同一局的其他插件也能用 `Global.Unlock` 和 `Global.MenuID`。重开后字段会重新初始化。要跨局保存进度，需要另外做持久化。
+
+字段必须写出类型和初值。多个 PCS 文件能向同一个命名空间添加不同字段，合并后不能重名。保留 `namespace UI` 给控件使用。需要按顺序遍历歌单时看[列表和枚举](objects.md#list)。

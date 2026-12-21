@@ -142,3 +142,50 @@ plugin LazyDemo {
 ```
 
 把 `LazyDemo` 加入启动实例再运行。输出为 `meter 0 8`。写了访问器代码，就不能再写自动属性的初值。
+
+## 按顺序保存一组值 {#list}
+
+Pezeditor Alpha.61 和 Phira-Pro Alpha.28 起可用。下面的列表一开始是 `[5, 1, 3]`。在开场回调里逐行看它怎么变。
+
+```csharp
+enum Mode { Easy, Hard = 3, Expert, }
+
+plugin ListDemo {
+    override OnChartStart {
+        List<int> items = new() { 5, 1, 3 };
+        items.Add(6);           // [5, 1, 3, 6]
+        items.Insert(1, 8);     // [5, 8, 1, 3, 6]
+        items[0] += 2;          // [7, 8, 1, 3, 6]
+        items.Remove(3);        // 删除值为 3 的第一项
+        items.RemoveAt(1);      // 删除下标 1 的 8
+        int total = 0;
+        foreach (var n in items) {
+            total += n;
+            items.Add(0);
+        }
+        int size = items.Count;
+        Log.Info("总和 {total}，共 {size} 项");
+
+        List<Mode> modes = new() { Mode.Easy, Mode.Hard };
+        modes[0] = Mode.Expert;
+        Mode selected = modes[0];
+        Log.Info("难度 {selected}");
+    }
+}
+```
+
+输出为「总和 14，共 6 项」和「难度 Expert」。进入 `foreach` 时列表只有 7、1、6，循环按进入时的快照遍历，因此只执行三次。新加的三个 0 会留在原列表里。
+
+`enum` 写在文件顶层。这里 Easy 从 0 开始，Hard 指定为 3，Expert 接着取 4。成员名称和整数值各自唯一，值须在有符号 32 位整数范围内。写 `Mode.Expert` 时可以在 `Mode.` 后按 Ctrl + 空格选成员。不同枚举即使数值相同也不能混用，不能直接把整数赋给枚举变量。
+
+| 想做什么 | 用法 |
+| --- | --- |
+| 建空表、留容量、复制 | `List<int> a = new();`、`List<int> b = new(8);`、`List<int> c = new(a);`。预留 8 个位置时 Count 仍为 0。直接写 `var b = a;` 会共用同一个列表。 |
+| 加入多项 | `AddRange(collection)`、`InsertRange(index, collection)` 接受同类型数组或列表。 |
+| 查找 | `Contains(item)` 返回布尔值。`IndexOf(item)` 和 `LastIndexOf(item)` 查找首尾匹配，找不到返回 -1。可再给起点下标和查找数量，后者向前查找。 |
+| 删除 | `Remove(item)` 返回是否删到。`RemoveRange(index, count)` 从下标起删指定项数。`Clear()` 清空列表。 |
+| 截取和转换 | `GetRange(index, count)` 返回新列表，`ToArray()` 得到数组。 |
+| 调整顺序 | `Reverse()`、`Sort()` 原地修改，也能传 `index, count`。默认排序支持数字、布尔、字符串和用户枚举，枚举按声明数值排。 |
+| 管理容量 | `Count` 只读。`Capacity` 可读写，不能小于 Count，最多 4096。`TrimExcess()` 用于收回多余容量。 |
+
+下标从 0 开始。改最后一项用 `items[items.Count - 1]`，空表要先检查 Count。输入 `items.` 时，补全会把当前列表的元素类型放进方法签名里。
