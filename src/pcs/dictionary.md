@@ -23,6 +23,31 @@ plugin Demo {
 
 输出窗口先显示「红 2，绿 0」，再显示「还剩 1 条」。查找绿色按钮时用了备用值 0，字典里没有因此多出一条记录。
 
+## 创建字典时填入初值
+
+从 Pezeditor Alpha.59 和 Phira-Pro Alpha.26 起，已知的键值对可以直接写在花括号里。把下面这段放进 `OnChartStart`，输出是 `false`。空字符串也是一个键，字典里有一项。
+
+```pcs
+Dictionary<string,bool> a = new Dictionary<string,bool>
+{
+    "":false,
+};
+bool flag = a[""];
+Log.Info("{flag}");
+```
+
+构造函数的 `()` 可以省略，最后一项后面可以留逗号。PCS 也支持 C# 常用的两种初始化写法。
+
+```pcs
+var hits = new Dictionary<string,int> { { "红", 1 }, { "蓝", 2 } };
+var levels = new Dictionary<string,int> { ["红"] = 1, ["红"] = 3 };
+```
+
+- `"红": 1` 和 `{ "红", 1 }` 都相当于调用 `Add`。这两种写法可以混用，遇到重复键就报错。
+- `["红"] = 1` 相当于按下标写入。同一个键写两次，后值覆盖前值，所以 `levels["红"]` 是 3。用这种写法时，整本字典的初始化项都要用方括号。
+
+键和值也可以是表达式。脚本按书写顺序逐项处理，每一项先算键，再算值，各算一次。
+
 ## 选择合适的写法
 
 | 想做什么 | 写法 | 结果 |
