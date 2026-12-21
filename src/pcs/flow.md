@@ -28,6 +28,57 @@ plugin Lesson {
 
 `SourceIndex` 是音符在原判定线上的编号。筛选后，数组里的第一颗可能是原来的第八颗。跨线查找还要核对线号，见[选取指定音符](note-selection.md)。
 
+## 用 switch 切换菜单页 {#switch}
+
+假设主界面是第 0 页，第 1、2 页都打开选曲。把下面的脚本放进空白 PCS，给 `SwitchDemo` 添加启动实例，运行草稿。输出里会先出现 `menu songs 1`，然后是 `story`。
+
+```csharp
+enum Menu { Home, Songs, Story = 6 }
+namespace Global { int MenuID = 1; }
+plugin SwitchDemo {
+    int calls = 0;
+    int Page() {
+        calls++;
+        return Global.MenuID;
+    }
+    override OnChartStart {
+        string title = "none";
+        switch (Page()) {
+            case 0:
+                title = "home";
+                break;
+            case 1:
+            case 2:
+                title = "songs";
+                break;
+            default:
+                title = "other";
+                break;
+        }
+        Log.Info("menu {title} {calls}");
+        Menu page = Menu.Story;
+        switch (page) {
+            case Menu.Story:
+                Log.Info("story");
+                break;
+            default:
+                return;
+        }
+    }
+}
+```
+
+试着把 `MenuID` 改成 `0` 或 `9` 再运行。第一行会变成 `menu home 1` 或 `menu other 1`。最后的 `1` 是调用次数。即使有很多个分支，`Page()` 也只算一次。
+
+- `case 1:` 和 `case 2:` 连着写，共用下面的一组动作。都没匹配时走 `default:`。不写默认分支也可以。
+- `break;` 离开最近的一层 `switch` 或循环。循环里的 `switch` 可以用 `continue;` 直接开始下一轮循环。`return;` 会离开整个方法。
+- 每组动作都要明确结束。忘记写 `break;` 时，编辑器会在下一处标签或右花括号报错，先回头看上一组的最后一行。
+- 标签可用整数、无插值的字符串、布尔值或同一枚举的成员。第二个 `switch` 比较的是 `Menu`，要写 `case Menu.Story:`，即使它的编号是 6 也不能写 `case 6:`。
+
+在桌面端打开「PCS 积木 → 流程控制」，拖入「按值选择」，填入要判断的值，再把「匹配」和「其他情况」放进去。每组动作末尾会自动补上退出分支的语句。让前一个匹配块留空，两个值就能共用后一组动作。
+
+桌面编辑器 Alpha.62 和 Phira-Pro Alpha.29 起可用。
+
 ## 用 foreach 遍历音符 {#每颗音符都看一遍}
 
 只统计数量用 `.Length`。逐颗读取属性用 `foreach`。
