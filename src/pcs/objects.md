@@ -64,3 +64,81 @@ plugin Demo {
 普通类的方法同步执行。需要接收开场或判定回调时，把回调写在插件或相应谱面对象里，再调用自己的类。对象不改变任何宿主授权。
 
 类和接口在源码页编辑。切到积木时，编辑器会保留手写源码，不会把不能表示的类删掉。
+
+## 字段什么时候计算
+
+以下示例适用于 Pezeditor Alpha.60、Phira-Pro Alpha.27 及后续版本。
+
+如果一个字段从来没被读过，就不用计算它的初值。给字段赋值后再去读，读到的是你写入的值。第一次读取成功后，后续读取会复用结果。两个字段不能在计算初值时互相等待。
+
+在方法里，运行时能确认没有副作用的局部表达式也会延后计算。比如写下 `int x = 7; int a = x + 2;`，再把 `x` 改成 10，第一次读 `a` 得到的仍是 9。计算用的是声明那一刻的值。
+
+普通方法调用会保留原来的执行顺序。比如 `int n = Next();` 会调用一次 `Next()`，即使后面没有用到 `n`。如果字典的键或值里有这种调用，走到声明时就会按书写顺序建好整本字典。
+
+延后创建的字典在第一次使用时会一次算完所有键和值。即使只读 `Count`，最后一项中的计算错误也会在这时报告，位置指向原来的表达式。
+
+## 让左侧类型决定 new()
+
+```pcs
+Dictionary<string,bool> flags = new() { "":false, "ready":true };
+```
+
+这里已经写了键和值的类型。稍后要换成一本新字典，可以直接写 `flags = new();`。如果在声明时用 `var`，就要在右侧写出 `new Dictionary<string,bool>`。左侧类型无法确定时也要写全。
+
+## 属性、重载和泛型方法
+
+`Score { get; set; }` 可以读写。`Name { get; }` 可由当前类的构造函数赋值，别的代码只能读取。
+
+把这个例子单独粘贴到源码页，将 `Test` 加入启动实例。运行后能看到 `red 10 17`。
+
+```pcs
+class Box {
+    public int Score { get; set; } = 2;
+    public string Name { get; }
+    public Box(string label) { Name = label; }
+    public T Echo<T>(T input) { return input; }
+    public int Plus(int n) { return n + Score; }
+    public int Plus(string s) { return 17; }
+}
+plugin Test {
+    override OnChartStart {
+        Box b = new("red");
+        b.Score = 7;
+        string name = b.Echo<string>(b.Name);
+        int first = b.Plus(3);
+        int second = b.Plus("ok");
+        Log.Info("{name} {first} {second}");
+    }
+}
+```
+
+`b.Plus(3)` 选中接收整数的版本，取 3 加上当前分值 7。`b.Plus("ok")` 选中接收字符串的版本，直接返回 17。游戏回调仍按固定签名书写，不能拿同名重载代替回调。
+
+方法重载让你用同一个名字接收不同参数。只改返回值或参数名不能区分重载。如果想让同一段逻辑处理不同类型，用泛型方法。例如 `T Pick<T>(T x) { return x; }`，调用 `Pick(4)` 会推断出 `T` 是 `int`，也可以写明 `Pick<int>(4)`。方法体内也可以使用这个类型。例如 `T Copy<T>(T x) { T tmp = Pick<T>(x); return tmp; }`，调用 `Copy("hi")` 时，`tmp` 是字符串。
+
+## 给属性写自己的读写规则
+
+想把负数自动改成零，可以把检查写在 `set` 里。`value` 代表刚传进来的新值。`get` 决定读取时返回什么。下面的 `Double` 只有 `get`，它直接从当前分数算出两倍，无需再存一份。
+
+```pcs
+class Meter {
+    private int points = 0;
+    public int Score {
+        get { return points; }
+        set { points = value < 0 ? 0 : value; }
+    }
+    public int Double { get => points * 2; }
+}
+plugin LazyDemo {
+    override OnChartStart {
+        Meter m = new();
+        m.Score = -5;
+        int low = m.Score;
+        m.Score = 4;
+        int total = m.Double;
+        Log.Info("meter {low} {total}");
+    }
+}
+```
+
+把 `LazyDemo` 加入启动实例再运行。输出为 `meter 0 8`。写了访问器代码，就不能再写自动属性的初值。

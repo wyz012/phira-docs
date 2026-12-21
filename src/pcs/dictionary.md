@@ -36,7 +36,9 @@ bool flag = a[""];
 Log.Info("{flag}");
 ```
 
-构造函数的 `()` 可以省略，最后一项后面可以留逗号。PCS 也支持 C# 常用的两种初始化写法。
+从 Pezeditor Alpha.60 和 Phira-Pro Alpha.27 起，如果左侧写出了类型，也可以用 [`new()` 简写](objects.md#让左侧类型决定-new)，例如 `Dictionary<string,bool> a = new() { "":false };`。
+
+写全类型时，构造函数的 `()` 可以省略，最后一项后面可以留逗号。PCS 也支持 C# 常用的两种初始化写法。
 
 ```pcs
 var hits = new Dictionary<string,int> { { "红", 1 }, { "蓝", 2 } };
