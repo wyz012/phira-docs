@@ -50,7 +50,8 @@ plugin Intro {
 | `Permission.File` | [谱面文件](files.md)与 [JSON 解析](json.md)。 |
 | `Permission.UI` | 创建和修改[谱面控件](touch.md)。 |
 | `Permission.SystemUI` | 修改宿主允许自定义的系统控件与绑定。 |
-| `Permission.Score` | 修改统计、[覆写判定](judgement.md)等涉及计分的操作。 |
+| `Permission.Score` | 仅提示可能改动判定或成绩。旧稿的 `necessary` 不阻止启动。脚本启用时 `Granted(Permission.Score)` 为真。 |
+| `Permission.TouchControl` | [控制判定触点](touch.md)。脚本须声明，玩家须批准，撤权立即生效。 |
 | `Permission.Autoplay` | 在游戏模式和开局条件允许时切换自动演奏。[播放与计分](host.md#时钟播放计分) |
 | `Permission.ReflectCode` | 通过公开清单使用 [Traverse 和调用补丁](reflection.md)。 |
 | `Permission.ExecuteCode` | 文件头登记的受限代码执行权限。能否运行由配套游戏构建决定。 |

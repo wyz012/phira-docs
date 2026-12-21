@@ -45,7 +45,11 @@ plugin FirstRun {
 | `OnTouchDown` | plugin | TouchEvent | void |
 | `OnTouchMove` | plugin | TouchEvent | void |
 | `OnTouchUp` | plugin | TouchEvent | void |
-| `OnTouchCancelled` | plugin | TouchEvent | void |
+| `OnTouchCancel` | plugin | TouchEvent | void |
+| `OnTouchCancelled` | plugin | TouchEvent | void（兼容旧名） |
+| `OnFlickStart` | plugin | TouchEvent | void |
+| `OnFlick` | plugin | TouchEvent | void |
+| `OnFlickEnd` | plugin | TouchEvent | void |
 | `OnKeyDown` | plugin | KeyEvent | void |
 | `OnKeyUp` | plugin | KeyEvent | void |
 | `BeforeChartLoad` | plugin | RunEvent | void |

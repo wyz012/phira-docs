@@ -44,7 +44,7 @@ Button UI.X {
 }
 ```
 
-这里的 `Button` 必须和原声明的控件类型相同。外部块只能追加回调，不能改位置、大小或拖动方向。同一事件只能绑定一次。比如上面的 `OnClick` 已经写在按钮里，再追加一份就会报错。不同 PCS 文件必须登记在同一谱包的脚本配置中才会一起加载。主谱最多登记 16 份源码，每份最多 256 KiB。打开多文件谱后，在桌面源码页左侧的「文件符号」下选文件，切换前先保存。附加回调不能借用另一份文件声明的改分权限。需要消耗触点时，在回调所在文件写 `#request Permission.Score`，并取得玩家批准。
+这里的 `Button` 必须和原声明的控件类型相同。外部块只能追加回调，不能改位置、大小或拖动方向。同一事件只能绑定一次。比如上面的 `OnClick` 已经写在按钮里，再追加一份就会报错。不同 PCS 文件必须登记在同一谱包的脚本配置中才会一起加载。主谱最多登记 16 份源码，每份最多 256 KiB。打开多文件谱后，在桌面源码页左侧的「文件符号」下选文件，切换前先保存。附加回调不能借用另一份文件的触点控制权限。要新建触点，在附加回调所在文件声明 `#request Permission.TouchControl` 并取得玩家批准。
 
 普通脚本也可以分组。写成 `namespace Demo.Tools { plugin Lesson {} }` 后，绑定时使用全名 `Demo.Tools.Lesson`。分开写两层 `namespace Demo` 和 `namespace Tools` 效果相同。`UI` 专门放控件，普通插件写在其他命名空间或顶层。
 
@@ -63,7 +63,7 @@ Button UI.X {
 
 在 Pezeditor 的「PCS 编辑 → 编辑 UI」也可以设置「游戏内拖动」。窗口、按钮、标签和文本框都可选关闭、水平、垂直或自由拖动。父窗口旋转时，锁定方向随父窗口旋转。文本框的点按仍用于编辑，拖动则用于移动。布局和 `Button X` 都给出方向时，使用源码声明的方向。
 
-要观察全部活跃触点，读取只读快照 `Input.Touches`。用 `Id` 跨帧识别同一根手指。`Position` 和 `Delta` 使用谱面坐标，分别表示位置和本次位移，`Phase` 记录按下、移动、停留、抬起或取消。已抬起或取消的手指会从活跃列表移除，对应回调仍可通过 `e.Touch` 读取最后的位置。
+要观察全部活跃触点，读取只读快照 `Input.Touches`。`Id` 只在这一次接触期间有效。下一次按下可以复用同一个编号。`Position` 和 `Delta` 使用谱面坐标，分别表示位置和本次位移，`Phase` 记录按下、移动、停留、抬起或取消。已抬起或取消的手指会从活跃列表移除，对应回调仍可通过 `e.Touch` 读取最后的位置。
 
 ```pcs
 plugin Fingers {
@@ -95,7 +95,55 @@ plugin Fingers {
 
 按下时由最上方命中的控件决定策略。手指移出去或控件被隐藏，这一次按下也不会突然补出一个 Tap。抬手再按才重新判断。默认按住半秒触发一次 `OnLongPress`，之后抬手触发 `OnRelease`，不再触发短按的 `OnClick`。
 
-普通控件用 `Permission.UI`。在回调里调用 `e.Touch.Consume()` 消耗点击，`ConsumeSlide()` 消耗滑动，`Dispose()` 停用这根手指的音符判定。这三个动作还需要 `Permission.Score`。只在当前触点的同步回调中使用它们。
+普通控件用 `Permission.UI`。在回调里调用 `e.Touch.Consume()` 消耗点击，`ConsumeSlide()` 消耗滑动，`Dispose()` 停用这根手指的音符判定。这三个动作只在当前触点的同步回调中使用，无须额外批准触点控制。
+
+## 让按钮照常响应，但不打到下面的音符
+
+适用于 Windows Alpha.63 和 Phira-Pro Android Alpha.30。只想让某个按钮挡住 Tap 时，直接设 `NoteInput = NoteInput.BlockClick;`。如果要在按下后根据位置决定这根手指是否继续判定，用 `ReleaseForJudge()`。它只结束这根真实手指的音符判定，按钮仍能收到拖动和抬手，原始触点仍在列表中。
+
+下面做一次对照。放一颗 1 秒时到达中央的 Tap。在谱面上挂载这个插件，批准「控制判定触点」。在 0.99 秒按住中心，原手指只负责按住，下一帧出现的虚拟手指负责打音符。松开原手指时，脚本也会松开虚拟手指。
+
+```pcs
+#request Permission.TouchControl
+plugin Mirror {
+    Touch copy = null;
+    int owner = -1;
+
+    override OnChartStart {
+        Judge.VirtualTouchesEnabled = true;
+    }
+
+    override OnTouchDown(TouchEvent e) {
+        if (e.Touch.IsVirtual || owner != -1) return;
+        owner = e.Touch.Id;
+        e.Touch.ReleaseForJudge();
+        copy = Input.CreateTouch(vec2(0, 0));
+    }
+
+    void EndCopy(Touch finger) {
+        if (finger.IsVirtual || finger.Id != owner) return;
+        owner = -1;
+        if (copy != null && !copy.IsRecycled) copy.Release();
+        copy = null;
+    }
+
+    override OnTouchUp(TouchEvent e) { EndCopy(e.Touch); }
+    override OnTouchCancel(TouchEvent e) { EndCopy(e.Touch); }
+}
+```
+
+试着把 `true` 改成 `false` 再运行。虚拟触点照样能按自定义按钮，Tap 不会命中。要移动这根虚拟手指，用 `copy.MoveTo(vec2(100, 0))`。在真实按下时创建的触点从下一帧开始派发。先判断 `IsVirtual` 可以避免虚拟按下又生成新的手指。
+
+- `Input.RealTouches` 和 `Input.VirtualTouches` 分别列出真实与虚拟触点。`Input.Touches` 包含两者。真实输入先经过系统交互和自定义 UI，再进入全局触点回调和音符候选。虚拟触点不能操作系统菜单、备用退出或授权对话框。
+- `Judge.VirtualTouchesEnabled` 默认关闭。开关下一帧生效，只控制虚拟触点是否参加音符判定。中途开启不会重放已经发生的按下。
+- 创建、移动、释放虚拟触点、修改判定输入和开关都需要声明并获准 `Permission.TouchControl`。自动演奏或菜单权限不能代替它。撤权会立即清掉虚拟触点和未派发的动作，释放按钮捕获，不发取消、抬起或点击。开关回到关闭，真实输入恢复，已结算的分数保留。
+- 同时最多 16 根虚拟手指，队列最多 64 个动作。需要记录轨迹时，取出数值保存。回收后只可读 `IsRecycled` 与只读快照 `LastState`，例如 `copy.LastState.Position`。访问已回收触点的 `Position` 会报 `NullReference`。重开、切谱、回溯后重新取触点。
+
+### 怎样分辨一次滑动
+
+在 `OnTouchMove(TouchEvent e)` 中读 `e.Touch.Velocity`，单位为谱面单位每秒。`Speed` 是速率，`Direction` 是方向向量。`OnFlickStart` 在滑动开始时触发，`OnFlick` 在有效帧触发，`OnFlickEnd` 在结束时触发，对应 `IsNewFlick`、`IsFlick`、`IsFlickEnd`。这些回调都接收 `TouchEvent`。
+
+`Position`、`Delta` 和采样速度只读。写 `JudgePosition` 只移动判定位置，不能靠位置跳变伪造滑动。需要控制判定速度时，写 `JudgeVelocity`，或分别写 `JudgeDirection` 和 `JudgeSpeed`。例如 `vec2(3,4)` 的速率是 5。真实触点进入 `OnJudge` 时，`ctx.Point` 引用同一触点。手动指定的候选可能没有触点，或只有位置和两项消费标记。
 
 ## 把控件放到指定位置
 
@@ -103,7 +151,7 @@ plugin Fingers {
 
 「跟随对象」可以选判定线、音符、噪域或父控件。序号从 0 开始。绑定音符时还要填所属线。音符的局部横坐标和世界位置不同，例如判定线转了 90 度之后，沿线往右移动会改变世界坐标的 Y 值。用 `Line.Pos` 读取局部位置，用 `Line.WorldPos` 和 `Note.Pos` 比较谱面中的位置。
 
-在「更多 → 预览权限与输入」里，把线和音符序号选好，输入坐标，选 `Started` 后点「触点联判」。抬手时保留同一个手指编号，改选 `Ended` 再发送。这里会一起检查控件事件和音符候选。基础判定档位由你指定，实际打击窗口和滑动轨迹还要进游戏试玩。
+在「更多 → 预览权限与输入」里，把线和音符序号选好，输入坐标，选 `Started` 后点「指定候选」。抬手时保留同一个手指编号，改选 `Ended` 再发送。这里会一起检查控件事件和音符候选。基础判定档位由你指定，实际打击窗口和滑动轨迹还要进游戏试玩。
 
 
 ## 跟随音符或判定线

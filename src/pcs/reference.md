@@ -305,14 +305,14 @@ plugin WasmProbe {
 | 用角度计算正弦 | `pcs_call("Sin", &[PcsValue::Int(30)])`。若数字表示弧度，再传第二个参数 `PcsValue::Bool(true)` |
 | 按位置调用本实例的同步方法 | `pcs_call("Difference", &[PcsValue::Int(9), PcsValue::Int(4)])` 得到整数 5 |
 | 调用对象方法 | 用 `let line = pcs_call("Main.GetLine", &[PcsValue::Int(0)]);` 取第一条线，再用 `pcs_call_on(&line, "GetNotes", &[])` 取这条线上的音符 |
-| 给尚未判定的音符指定结果 | `let grade = pcs_get("JudgeResult.Perfect");` 取得枚举值，`pcs_call_on(&first, "ResolveNow", &[grade]);` 提交即时判定。须另行声明并批准 `Permission.Score`。已判音符请查[改判与撤销](judgement.md#改判与撤销) |
+| 给尚未判定的音符指定结果 | `let grade = pcs_get("JudgeResult.Perfect");` 取得枚举值，`pcs_call_on(&first, "ResolveNow", &[grade]);` 提交即时判定。修改判定会提示玩家。已判音符请查[改判与撤销](judgement.md#改判与撤销) |
 | 运行独立 PCS 模块 | `pcs_code(r#"plugin Module { void Run() { Log.Info("ok"); } }"#);` 只接受预先检查的源码字面量 |
 
 #### 能调用普通方法，为什么调用这些接口会失败
 
 - **需要等待。** 把 `await Time.Sleep(...)` 或 `await BroadcastAndWait(...)` 放在允许等待的普通 PCS 回调或 `async Task` 方法里。同步 Rust 回调可以用 `pcs_call("Broadcast", …)` 发送消息，接收者稍后执行。见[广播的派发顺序](host.md#实例间广播)。
 - **需要当前判定。** 只有音符的 [OnJudge](judgement.md) 能拿到本次 `JudgeContext`。上下文里的 `Resolve`、`ResolveNow`、`Consume`、[ConsumeSlide](judgement.md#只消耗滑动)、`ConsumeHold`、`Dispose` 和 `Reject` 都要依赖这次判定。上表调用的 `ResolveNow` 属于音符对象本身。
-- **缺少授权或资源。** 读写文件和解析 JSON 要 `Permission.File`，创建、删除控件或设置图片要 `Permission.UI`，切换自动演奏要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)要 `Permission.ReflectCode`，替换谱面组件还要 `Permission.Score`。普通编辑器预览无法加载外部 Element 和 Block 资源。
+- **缺少授权或资源。** 读写文件和解析 JSON 要 `Permission.File`，创建、删除控件或设置图片要 `Permission.UI`，切换自动演奏要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)要 `Permission.ReflectCode`。Rust 不能直接调用 `Input.CreateTouch` 和触点控制方法。普通编辑器预览无法加载外部 Element 和 Block 资源。
 
 ## 按任务找语法
 

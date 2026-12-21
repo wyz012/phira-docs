@@ -34,7 +34,6 @@ note WatchChord {
 在已绑定的 `note` 行为方法里，`this` 是当前这颗音符的 `Note` 句柄。绑定选中多颗音符时，每颗音符有自己的行为实例和 `this`。在 Pezeditor 输入 `this.` 可补全 `Width`、`SourceIndex`、`ResolveNow(...)` 等成员。
 
 ```pcs
-#request Permission.Score
 
 note FocusNote {
     override void OnChartStart(RunEvent e) {

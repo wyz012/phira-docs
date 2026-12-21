@@ -2,7 +2,7 @@
 
 **选中一个音符、结算这个音符、消耗当前触点，是三件独立的事。** 把 `OnJudge` 写在 `note` 行为中，再把行为[绑定到目标音符](note-selection.md)。普通插件也可以用有效的 Note 句柄提交结果。下表是这一版的作者接口。
 
-在支持该功能的 Phira-Pro 中启用实验性 V4，用本地普通或无重试模式试玩。要让 `OnJudge`、`JudgePriority` 和主动结算生效，源码头声明 `#request Permission.Score`，并让玩家在原生界面批准。[文件头权限](preprocessing.md#权限提示) 自动播放的常规命中使用原生流程；显式调用 Note 方法仍按下表的安全点提交。
+在支持该功能的 Phira-Pro 中启用实验性 V4，用本地普通或无重试模式试玩。自 Windows Alpha.63 和 Android Alpha.30 起，`Permission.Score` 只提示「本谱面可能包含修改判定结果或分数的代码。」无需单独批准。[文件头权限](preprocessing.md#权限提示) 自动播放的常规命中使用原生流程；显式调用 Note 方法仍按下表的安全点提交。
 
 在已绑定的 `note` 行为中，`this` 指向当前音符。在 `OnJudge` 中可以用 `this.Width` 或 `ctx.Note.Width` 访问同一属性，判定决策和触点控制仍使用 `ctx`。[当前绑定音符的示例](note-selection.md#用-this-操作已经绑定的音符)
 
@@ -20,16 +20,17 @@
 
 ### 谁先收到触点
 
+系统交互优先处理真实手指。接下来，自定义 UI 与全局触点回调可以消费本次输入。剩余的输入才会进入下面的音符匹配流程。用[触点画布](../editor/script-preview.md)可检查一次按下经过了哪些回调。
+
 1. **先选音符。** 匹配器按本次输入、音符类型、时间窗、命中区域和当前状态筛选候选，再按音符的判定优先级从小到大选择。已经最终结算的音符出队。配置里的 `MaxMatch` 只限定哪些音符绑定脚本。
 2. **再运行该音符上的处理器。** 同一颗音符绑定多个 `OnJudge` 时，按有效 `Order` 升序、脚本 `#load_order` 升序、最后按稳定注册次序。前一处理器写 `return base.OnJudge(ctx);` 才将当前候选交给下一位；返回 `Resolve`、`ResolveNow` 或 `Reject` 就结束这颗音符的处理链。`Order` 不会让远处的另一颗音符插到当前候选前面。
 3. **然后决定哪些候选还能使用这根手指。** 手指还未用于点击时，可以继续尝试同一次按下的下一颗候选。`ctx.Consume()` 结束其后续点击匹配，滑动和持续接触仍然有效；后续处理器可以读取 `ctx.Point.ClickConsumed`。普通 Drag 命中默认保留触点。如果要让后续 Tap、Drag、Flick 和 Hold 的接触检测都跳过这根手指，调用 `ctx.Dispose()`。点击和滑动标记都只跟随本次接触。
 
 ### 只消耗滑动
 
-适用于 Pezeditor Windows Alpha.31 与 Phira-Pro Android Alpha.15。假设同一根手指先碰到 Drag A，再划过 Flick B。把下面的脚本只绑定到 A，并批准「判定和分数」。
+适用于 Pezeditor Windows Alpha.31 与 Phira-Pro Android Alpha.15。假设同一根手指先碰到 Drag A，再划过 Flick B。把下面的脚本只绑定到 A。
 
 ```pcs
-#request Permission.Score
 
 note SlideGate {
     override JudgeDecision OnJudge(JudgeContext ctx) {
@@ -53,7 +54,6 @@ A 仍交给下一位处理者或原生规则判定。即使 B 在同一帧出现
 Drag 和 Hold 默认是 `0`，Tap 是 `1`，Flick 在可参与的匹配阶段默认也是 `1`。只在同一输入阶段有资格竞争的候选之间比较数值。例如，一次点按同时能命中 Hold 和 Tap，默认先试 Hold。单纯按住不动不会因为把 Flick 设成负数就变成一次划动。
 
 ```pcs
-#request Permission.Score
 
 note EarlierTap {
     override float JudgePriority = -0.5f;
@@ -100,7 +100,6 @@ note EarlierTap {
 以下处理器只绑定给想允许共享触点的音符。它决定当前结果，保留触点继续尝试后面候选的机会。
 
 ```pcs
-#request Permission.Score
 
 note ShareContact {
     override JudgeDecision OnJudge(JudgeContext ctx) {
@@ -113,7 +112,6 @@ note ShareContact {
 以下写法标记点击已用，并立即结算当前音符，允许这根手指继续滑动。将 `ctx.Consume();` 换成 `ctx.Dispose();` 就能屏蔽这次接触剩余的全部玩法判定。若要把点击用掉并跳过当前音符，可以在 `ctx.Consume();` 后返回 `ctx.Reject()`。
 
 ```pcs
-#request Permission.Score
 
 note ClickOnly {
     override JudgeDecision OnJudge(JudgeContext ctx) {
@@ -127,7 +125,6 @@ note ClickOnly {
 在定时器或其他方法中，直接操作已经取得的 Note。例如下面的例子只选择源线 0 的第一个源音符。调用的是 `void` 方法，不需要伪造 `JudgeContext`。
 
 ```pcs
-#request Permission.Score
 
 plugin ScheduledResult {
     at beat(2) override void SetResult(TimerEvent e) {
@@ -149,11 +146,10 @@ plugin ScheduledResult {
 
 适用于 Windows Pezeditor Alpha.36 和 Android Phira-Pro Alpha.18 的普通 PCS。用 `Main.GetJudgedNotes()` 按本局结算先后取得已判音符。假音符、仅预约判定的音符和还没结束的 Hold 不在其中。数组是取用时的快照，修改数组不会改分。要看最新顺序，再取一次。
 
-例如，在一个按钮里把最近完成的一颗 Miss 改为 Good。谱面需要声明相应权限，玩家也要在操作发生时仍然批准。请把按钮绑定到这段行为。
+例如，在一个按钮里把最近完成的一颗 Miss 改为 Good。创建按钮需要 `Permission.UI`。请把按钮绑定到这段行为。
 
 ```pcs
 #request Permission.UI
-#request Permission.Score
 Button FixLast {
     override OnPress {
         var notes = Main.GetJudgedNotes();

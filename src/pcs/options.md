@@ -51,12 +51,12 @@ if (Options.Effects) { Log.Info("已开启特效"); }
 
 只有谱面声明了文件权限且玩家已批准，开关才允许修改。灰显不会改掉原来的值，读取文件时仍然需要有效的授权。
 
-如果某项功能关掉后根本用不到改分能力，可以把请求放进条件分支。
+如果某项功能关掉后用不到虚拟触点，可以把请求放进条件分支。
 
 ```pcs
-#options bool CustomJudge false "自定义判定"
-#if Options.CustomJudge
-#request Permission.Score
+#options bool VirtualInput false "虚拟触点"
+#if Options.VirtualInput
+#request Permission.TouchControl
 #endif
 ```
 

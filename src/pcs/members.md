@@ -95,12 +95,14 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | `ConsumeHold` | `void ConsumeHold()` |
 | `Dispose` | `void Dispose()` |
 | `Note` | `Note Note (只读)` |
-| `Point` | `JudgePoint Point (无触点时为 null)` |
+| `Point` | `Touch Point (无触点时为 null)` |
 | `Reject` | `JudgeDecision Reject()` |
 | `Resolve` | `JudgeDecision Resolve(JudgeResult result)` |
 | `ResolveNow` | `JudgeDecision ResolveNow(JudgeResult result)` |
 
 ### `JudgePoint`
+
+「指定候选」可以提供一个只有下表三项的模拟点。进入 `OnJudge` 的实际触点另见 [Touch](#touch)。没有位置的候选可能返回 `null`。
 
 | 成员 | 补全签名 |
 | --- | --- |
@@ -287,6 +289,13 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | 成员 | 补全签名 |
 | --- | --- |
 | `Touches` | `Touch[] Touches (只读)` |
+| `RealTouches` | `Touch[] RealTouches (只读)` |
+| `VirtualTouches` | `Touch[] VirtualTouches (只读)` |
+| `CreateTouch` | `Touch CreateTouch(Vec2 position)` |
+
+### `Judge`
+
+`bool VirtualTouchesEnabled` 控制虚拟触点能否参加音符判定，默认关闭，写入从下一帧生效。创建和控制触点需 `Permission.TouchControl`，操作示例见[触点控制](touch.md)。
 
 ### `Touch`
 
@@ -296,6 +305,31 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | `Id` | `int Id (只读)` |
 | `Phase` | `TouchPhase Phase (只读)` |
 | `Position` | `Vec2 Position (只读)` |
+| `Velocity` | `Vec2 Velocity (只读)` |
+| `Speed` | `double Speed (只读)` |
+| `Direction` | `Vec2 Direction (只读)` |
+| `IsVirtual` | `bool IsVirtual (只读)` |
+| `IsRecycled` | `bool IsRecycled (只读)` |
+| `LastState` | `TouchState LastState (只读)` |
+| `IsNewFlick` | `bool IsNewFlick (只读)` |
+| `IsFlick` | `bool IsFlick (只读)` |
+| `IsFlickEnd` | `bool IsFlickEnd (只读)` |
+| `ClickConsumed` | `bool ClickConsumed (只读)` |
+| `SlideConsumed` | `bool SlideConsumed (只读)` |
+| `JudgePosition` | `Vec2 JudgePosition` |
+| `JudgeVelocity` | `Vec2 JudgeVelocity` |
+| `JudgeDirection` | `Vec2 JudgeDirection` |
+| `JudgeSpeed` | `double JudgeSpeed` |
+| `ReleaseForJudge` | `void ReleaseForJudge()`，真实手指退出音符判定 |
+| `MoveTo` | `void MoveTo(Vec2 position)`，移动虚拟手指 |
+| `Release` | `void Release()`，抬起虚拟手指 |
+| `Consume` | `void Consume()`，消耗本次点击 |
+| `ConsumeSlide` | `void ConsumeSlide()`，消耗滑动 |
+| `Dispose` | `void Dispose()`，停止本次接触的音符匹配 |
+
+### `TouchState`
+
+`LastState` 保存取值当时的状态，字段与上表相同，去掉 `IsRecycled`、`LastState` 和全部方法。快照里的判定坐标和速度也只读。
 
 ### `TouchEvent`
 
