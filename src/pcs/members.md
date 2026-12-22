@@ -295,6 +295,18 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 
 ### `Judge`
 
+[判定窗口示例](judgement.md#把早按和晚按分开判) · [回溯锁定示例](judgement.md#回到锁定和结算之间)
+
+| 对象 | 成员 | 用法 |
+| --- | --- | --- |
+| `Judge` | `Mode`、`IsChallenge` | 选择 `JudgeMode.PhiraPro` 或 `JudgeMode.Phigros`，切换课题开关 |
+| `Judge` 和 `Note` | `Perfect`、`Good`、`Bad` | 加 `Early` 或 `Late` 指定一侧，单位秒。`Base` 前缀读取基础值 |
+| `Judge` | `FlickMinDistance`、`FlickSpeed`、`FlickDirectionThreshold` | 滑动最小位移、速度基准和方向阈值 |
+| `Judge` | `FlickRange`、`ResetFlickRange()` | 固定秒数或恢复按 Perfect 计算 |
+| `Note` | `GetOffset()`、`GetDistance(point)` | 早负晚正的偏差秒数、沿线横距 |
+| `Note` | `CanJudge(point)`、`GetNativeResult(point)` | 用当前触点查询候选，不消耗触点。没有候选时后者为 `null` |
+
+
 `bool VirtualTouchesEnabled` 控制虚拟触点能否参加音符判定，默认关闭，写入从下一帧生效。创建和控制触点需 `Permission.TouchControl`，操作示例见[触点控制](touch.md)。
 
 ### `Touch`
