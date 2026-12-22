@@ -23,6 +23,8 @@
   - [脚本没反应怎么办](pcs/debug.md)
   - [用积木写谱面脚本](pcs/block-project.md)
   - [PCS 助手与外部编辑](pcs/assistant.md)
+  - [从主谱进入另一段谱面](pcs/layers.md)
+  - [添加音符、裁图和动画](pcs/construction.md)
   - [常见脚本任务](pcs/tasks.md)
     - [Note 音符筛选与绑定](pcs/note-selection.md)
     - [触点判定、结果覆写与消费](pcs/judgement.md)

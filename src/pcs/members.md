@@ -20,7 +20,16 @@ Windows Pezeditor Alpha.35 和 Phira-Pro Android Alpha.17 新增 `Exit`、`Finis
 | `GetNotes` | `Note[] GetNotes()` |
 | `GetJudgedNotes` | [`Note[] GetJudgedNotes()`](judgement.md#改判与撤销) |
 | `Pause` | `void Pause()` |
-| `ReplaceBlock` | `void ReplaceBlock(Block target, Block replacement)` |
+| [`CallBlock`](layers.md) | `BlockResult CallBlock(Block b, bool notifyParent = true)` |
+| `QuitBlock` | `BlockResult QuitBlock()` |
+| `ReplaceBlock` | `BlockResult ReplaceBlock(Block b)` |
+| `ReplaceGroup` | `void ReplaceGroup(Block target, Block source)` |
+| [`AddLine`](construction.md) | `Line AddLine()`、`Line AddLine(Line item)` |
+| `GetImage` | `ChartImage GetImage(string path)` |
+| `CreateChart` | `Block CreateChart(double bpm, string music, ChartImage art)` |
+| `CopyChart` | `Block CopyChart()` |
+| `GetShader` / `CreateShader` | `Shader GetShader(string id)`、`Shader CreateShader(string id)` |
+| `AddShader` | `void AddShader(Shader shader)` |
 | `Restart` | `void Restart()` |
 | `Resume` | `void Resume()` |
 
