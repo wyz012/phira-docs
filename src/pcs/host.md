@@ -21,7 +21,7 @@ PCS 由 Phira-Pro 游戏宿主执行。这里说明对象在运行中的状态�
 | `n.Time`、`n.EndTime`、`n.OffsetTime` | 前两项为头、尾时刻；写 `OffsetTime` 相对加载时的原始判定时刻平移，以秒为单位。Hold 头尾一起平移。 |
 | `n.Pos` / `n.pos`、`OffsetX`、`OffsetY`、`Width`、`Height` | `Pos` 写绝对坐标，1350×900 逻辑画布中心为原点，右、上为正。`OffsetX/Y` 为切向/法向位移，宽高为倍率。写 `Pos`、`OffsetY`、`OffsetTime` 会脱离判定线和事件。 |
 | [结算、订阅与快照](judgement.md) | `AfterJudge` 读取[结果事件](members.md#judgedevent)。`OnJudge` 和 Note 的主动结算接口可在受支持的游戏中改变判定。 |
-| [`Block` 与 `Element`](members.md#block) | `Main.GetBlock("<Main>")` 读取整个主谱的保留 Block，具名 Block 可以持有选中的源对象。通过 [Main.CallBlock](layers.md) 进入子谱，`Main.ReplaceBlock` 替换整首余谱。只替换对象组时用 `Main.ReplaceGroup`；宿主在安全点校验对象、素材依赖和时间，已经开始的对象不能作未来对象替换。 |
+| [`Block` 与 `Element`](members.md#block) | `Main.GetBlock("<Main>")` 读取整个主谱的保留 Block，具名 Block 可以持有选中的源对象。通过 [Main.CallBlock](layers.md) 进入子谱。父层默认不接收回调，[`[Global]`](layers.md#只让一个回调穿透子谱) 可让单个回调继续执行。`Main.ReturnToBlock` 回到最早的匹配祖先，`Main.ReplaceBlock` 替换整首余谱。只替换对象组时用 `Main.ReplaceGroup`；宿主在安全点校验对象、素材依赖和时间，已经开始的对象不能作未来对象替换。 |
 | `Geometry.SameSide(a, b, origin, angle[, epsilon])` | 三个位置传 `Vec2`，角度用度，返回两点是否在同侧的布尔值。 |
 
 ## 控件、触摸和着色

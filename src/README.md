@@ -1,5 +1,7 @@
 # Pezeditor 与 Phira 文档
 
+[编辑器入门](editor/workflow.md) · [PCS 教程](pcs/index.md) · [语言索引](languages.md) · [谱面格式](chart-standard/chart-format/index.md) · [文档规范](standards.md)
+
 [Pezeditor 使用指南](editor/workflow.md)从导入 Phigros 教程曲《Introduction》开始，一步步放好四种音符，再导出 `.pez` 试玩。
 
 给谱面加交互，可以[用积木搭一个循环](pcs/block-project.md#从空谱搭一个计数循环)，也可以[用 PCS 写开场回调](pcs/index.md)。两种方式共用一份脚本。

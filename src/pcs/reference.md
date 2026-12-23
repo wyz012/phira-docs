@@ -253,7 +253,7 @@ if (notes.Length > 0 && notes[0].Above) {
 
 ## 内联 Rust 回调
 
-如果只需要等待、开场提示、定时或响应按钮，普通 PCS 就能完成。下例面向 **Windows Pezeditor 脚本预览**。Android Phira-Pro Alpha.19 运行普通 PCS，不能执行内联 Rust。
+如果只需要等待、开场提示、定时或响应按钮，普通 PCS 就能完成。下例面向 **Windows Pezeditor 脚本预览**。Android 端请使用普通 PCS。有关放置代码的位置和各端区别，见[语言索引](../languages.md)。
 
 1. 把 `#request Permission.ExecuteCode` 写在文件头，放在所有类型之前。条件编译指令也放在文件头。
 2. 使用固定名称 `plugin WasmProbe`。要从 Rust 调用 PCS，在「实例和输入」中保留一个启用的 `WasmProbe` 独立实例。

@@ -48,7 +48,68 @@ plugin Menu {
 
 `Playback.SeekSeconds(5)` 按走过的路径跳转。上例会落到练习段第 3 秒。`Playback.SeekBeat` 使用当前层的 BPM。回溯重建普通脚本变量，改走别的路线后，原来那段未来记录会被舍弃。
 
-A 调 B，B 又调 A 时，同时有三个实例。最后一个 A 退出只回到 B。事件的 `SourceDepth` 从 0 起算，`SourceInstance` 用于区分同一张谱的不同实例。最多同时保留 32 层。父层仍能处理上送的更新，写 `Main.CallBlock(verse, notifyParent = false)` 可截断上送。子层的具体按钮、音符和开场回调留在子层。
+A 调 B，B 又调 A 时，同时有三个实例。最后一个 A 调用 `Main.QuitBlock()` 只回到 B。事件的 `SourceDepth` 从 0 起算，`SourceInstance` 用于区分同一张谱的不同实例。最多同时保留 32 层。
+
+## 只让一个回调穿透子谱
+
+从 Pezeditor Alpha.66、Phira-Pro Alpha.33 起，`Main.CallBlock(verse)` 默认关闭父层回调。以前依赖父层继续接收事件的谱，可以显式传 `notifyParent = true`。如果只想让父层记一次练习进度，就在负责计数的回调上写 `[Global]`。
+
+用下面这个插件替换上面的 `Menu`，保持主谱中已导入的 `Verse`。运行后等练习段播放完，在「输出」查看结果。
+
+```pcs
+plugin Menu {
+    int frames = 0;
+
+    override Task OnChartStart {
+        var verse = Main.GetElement("Verse").GetBlock("<Main>");
+        await Main.CallBlock(verse);
+        if (frames > 0) { Log.Info("练习段更新过"); }
+    }
+
+    [Global]
+    override void OnUpdate(FrameEvent e) {
+        if (e.SourceDepth > 0) { frames += 1; }
+    }
+}
+```
+
+输出应出现一次「练习段更新过」。删掉 `[Global]` 再运行，这句就消失了。再把调用改成 `await Main.CallBlock(verse, notifyParent = true);`，这句又会出现。
+
+| 写法 | 运行子谱时，父层收到什么 |
+| --- | --- |
+| 省略参数或传 `false` | 父层普通回调不执行 |
+| 传 `true` | 允许向上一层传递能共享的事件。多层调用时，每一层都要打开 |
+| 回调上写 `[Global]` | 只有这一个回调能跨过关闭的层。另一个插件的同名回调仍遵守普通规则 |
+
+标签随声明它的实例生效，实例退出或被替换后随即失效。可以和 `[Priority(...)]` 叠放。父层的定时器和动画仍会暂停。
+
+可标注的回调有 `OnUpdate`、`OnBeat`、`OnChartPause`、`OnChartResume`、`OnChartFinish`、`OnChartExit`、`OnKeyDown`、`OnKeyUp`、`OnOptionsChanged` 和 `OnPermissionChanged`。按键仍受 UI 权限限制。开场、具体按钮和音符的专属回调不能标注。
+
+## 一次返回指定的 Block
+
+假设从主菜单进入选曲，再进入练习。只想回到选曲时用 `Main.QuitBlock()`。想从练习直接回到主菜单时，把下面的插件放进练习谱，给它建一个独立实例。
+
+```pcs
+plugin Back {
+    override Task OnChartStart {
+        await Time.Sleep(1);
+        Main.ReturnToBlock();
+    }
+}
+```
+
+练习一秒后直接回到栈底。主菜单里等待子谱的调用会得到 `BlockResult.Quit`，跳过的选曲层不会继续执行。单独启动练习谱时没有父层，无参数调用会报错。
+
+若想指定目标，在上面的回调里把最后一行换成下面两行。目标名要能从当前谱找到，例如已导入的区块 ID 或祖先谱名。
+
+```pcs
+var menu = Main.GetElement("Menu").GetBlock("<Main>");
+Main.ReturnToBlock(menu);
+```
+
+程序从栈底向上找，排除当前活动层。路径为 `Menu → Song → Menu → Verse` 时，返回最早的 `Menu`，原有变量和播放位置都保留。目标存在但不在返回栈中时，按 `Main.CallBlock(menu)` 新开一层。此时也可传 `notifyParent = true` 或用 `await` 等待。若名字本身写错，`GetElement` 会先报错。
+
+用积木时，选「流程控制 → 返回指定 Block」填写名称，或选「回到最底层 Block」。在「调用 Block」上勾选「通知父层」可打开普通回调传递。只让某一个事件穿透，在它的事件帽下勾选「穿透子 Block」。
 
 ## 直接切到结尾
 
