@@ -94,6 +94,10 @@ plugin FirstRun {
 
 在「PCS 编辑 → 源码」的类型体内输入 `On` 或按 **Ctrl+空格** 查看回调。输入 `OnPauseMenuU` 可定位逐帧暂停通知，`ctx.` 可查 `JudgeContext` 的[成员](members.md#judgecontext)。
 
+Windows Alpha.82 起，编辑器会根据光标所在的回调识别省略的参数。试着在 `override OnUpdate { }` 的花括号里输入 `e.Ti`，选中 `Time` 后可继续输入 `.Seconds` 读取谱面秒数。若写成 `override OnUpdate(FrameEvent tick)`，就用 `tick.Time.Seconds`。进入下一个方法后，`tick` 不再是可用参数。
+
+在 `note` 的 `override OnJudge` 里，省略参数时用 `ctx.Note` 取当前音符，用 `base.OnJudge(ctx)` 调用原判定。给声明加上 `[Global]` 时，候选只保留可以从子谱上送的回调。切换条件编译分支后，当前分支没有声明的回调会重新出现在列表中。
+
 想给手写脚本添一句暂停指令，可以直接用「积木」页的流程图。
 
 1. 在顶部下拉框选要修改的方法。例如，要在收到广播时暂停，就选 `OnBroadcast`。还没写这个回调时，点「添加『当收到广播时』」。

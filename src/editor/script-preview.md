@@ -117,6 +117,8 @@ Windows 编辑器在播放和步进时会保留未变化的变量和判定记录
 
 输入名称的前几个字母，或按 Ctrl+空格主动打开候选。用方向键选中，按 Enter 或 Tab 插入。需要填写参数的位置会留在插入的代码里。补全时显示的权限状态只作提示，选中任何候选都不会批准权限。
 
+**补全一条回调。** 从 Windows Alpha.82 起，在一个还没有开场回调的插件里另起一行，输入 `override async T`，按 Ctrl+空格。选中 `override async Task OnChartStart(RunEvent e)`，按 Tab。检查插入结果，`override async` 应该只出现一次。若列表里没有 `OnChartStart`，先在同一个插件内找找有没有写过这个回调，光标下方的声明也算。按 Ctrl+Z 撤销这次练习。[查看示例中的补全列表](images/pcs-callback-menu.png)。有关等待顺序，见[同次派发和等待](../pcs/callbacks.md#同次派发和等待)。
+
 **用几个字母查找长方法名。** 在四音练习谱的 `OnChartStart` 里另起一行，输入 `this.CrC`，按 Ctrl+空格。选中 `CreateChart` 后能看到 BPM、音乐和曲绘三个参数。两个 `C` 要按顺序匹配，中间可以隔着其他字母。Windows Alpha.81 起，长签名中的重复字母也能这样查找。按 `Esc` 收起候选，再删掉练习用的这一行。
 
 **在窗口边缘看参数。** 在源码最后一行输入 `Log.Info(`，可以看到 `void Info(string message)`。从 Windows Alpha.80 起，下方放不下时，参数提示会移到光标上方。窄窗口会把长签名拆成多行。候选列表打开时，按 `Page Down` 或 `Page Up` 翻一页。窗口里能看到 5 项就移动 5 项，到头或到底时停在第一项或最后一项。按 `Esc` 收起列表，已输入的代码会保留。
