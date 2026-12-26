@@ -21,6 +21,8 @@ plugin MenuLog {
 
 要监听原生按钮本身，用 [Button SystemUI.Pause](touch.md#改原生暂停按钮) 等按钮声明，申请 `Permission.SystemUI` 并取得玩家授权。退出按钮是 `SystemUI.Back`。按钮回调不能取消玩家的退出或重开。
 
+旧谱如果用 `SystemUI.SetVisible` 隐藏菜单里的退出、重开或继续按钮（`pause/back`、`pause/restart`、`pause/continue`），同样需要声明并获得 `Permission.SystemUI`。这些按钮隐藏后，原来的位置也点不到了。玩家撤销授权后，菜单恢复显示这些按钮。只改变分数、连击等 HUD 的显示仍然免授权。
+
 ## 留出返回入口
 
 调整退出按钮的动作、位置、文字或移除它时，游戏保留左上角的备用退出入口。第一次点按提示确认，再点一次退出。脚本不能移除这个入口。重开是否可用仍取决于游玩模式。
