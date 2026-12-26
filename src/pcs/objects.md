@@ -176,7 +176,7 @@ plugin ListDemo {
 
 输出为「总和 14，共 6 项」和「难度 Expert」。进入 `foreach` 时列表只有 7、1、6，循环按进入时的快照遍历，因此只执行三次。新加的三个 0 会留在原列表里。
 
-`enum` 写在文件顶层。这里 Easy 从 0 开始，Hard 指定为 3，Expert 接着取 4。成员名称和整数值各自唯一，值须在有符号 32 位整数范围内。写 `Mode.Expert` 时可以在 `Mode.` 后按 Ctrl + 空格选成员。枚举和整数能双向转换。例如 `Mode level = 3;` 得到 `Mode.Hard`，`int number = Mode.Expert;` 得到 4。同时有 `Choose(int)` 和 `Choose(Mode)` 时，`Choose(3)` 选整数重载，`Choose(Mode.Hard)` 选枚举重载。写入没有对应成员的整数会报错。常量会在编辑时提示，计算出的值在转换时检查。不同枚举即使数值相同也不能直接互转。
+这个例子把 `enum` 写在文件顶层。这里 Easy 从 0 开始，Hard 指定为 3，Expert 接着取 4。成员名称和整数值各自唯一，值须在有符号 32 位整数范围内。写 `Mode.Expert` 时可以在 `Mode.` 后按 Ctrl + 空格选成员。枚举和整数能双向转换。例如 `Mode level = 3;` 得到 `Mode.Hard`，`int number = Mode.Expert;` 得到 4。同时有 `Choose(int)` 和 `Choose(Mode)` 时，`Choose(3)` 选整数重载，`Choose(Mode.Hard)` 选枚举重载。写入没有对应成员的整数会报错。常量会在编辑时提示，计算出的值在转换时检查。不同枚举即使数值相同也不能直接互转。
 
 | 想做什么 | 用法 |
 | --- | --- |
@@ -189,3 +189,49 @@ plugin ListDemo {
 | 管理容量 | `Count` 只读。`Capacity` 可读写，不能小于 Count，最多 4096。`TrimExcess()` 用于收回多余容量。 |
 
 下标从 0 开始。改最后一项用 `items[items.Count - 1]`，空表要先检查 Count。输入 `items.` 时，补全会把当前列表的元素类型放进方法签名里。
+
+## 嵌套类和枚举
+
+一个菜单用到的状态，可以直接写在菜单插件里。下面有两个 `Mode`，在 `Demo` 里输入 `Mode.` 可以选 `Expert`，在 `Box` 里只能选 `Idle` 或 `Active`。
+
+```pcs
+namespace Game {
+    plugin Demo {
+        enum Mode { Normal, Expert }
+        class Box {
+            enum Mode { Idle, Active }
+            class Inner { public int Number = 7; }
+            public int Read() {
+                Inner item = new Inner();
+                Mode m = Mode.Active;
+                return item.Number;
+            }
+        }
+        override OnChartStart {
+            Box b = new Box();
+            Mode m = Mode.Expert;
+            int n = b.Read();
+            Log.Info("{m} {n}");
+        }
+    }
+}
+```
+
+把 `Game.Demo` 设为启动实例，会看到 `Expert 7`。从外部访问时写完整名称，例如 `Game.Demo.Mode.Expert` 和 `new Game.Demo.Box()`。声明可以放在使用位置后面。把类写进另一个类型不会自动创建实例。
+
+在普通命名空间、类、接口、`plugin`、`note`、`line`、`noise`、`block` 或 UI 控件体里都能定义类和枚举。嵌套类型可以省略修饰符或写 `public`。类中的字段和方法仍按各自的访问修饰符检查。
+
+只在某个回调用到的枚举还可以放在方法内。下面的 `Side` 只在当前代码块中有效。
+
+```pcs
+enum Side { Left, Right }
+Side side = Side.Right;
+if (true) {
+    enum Side { Above, Below }
+    Side opposite = Side.Below;
+    Log.Info("{opposite}");
+}
+Log.Info("{side}");
+```
+
+把这段放进 `OnChartStart`，先输出 `Below`，再输出 `Right`。在需要时按 Ctrl + 空格查看当前可用的成员。嵌套类型和局部枚举需要 Pezeditor Alpha.68 和 Phira-Pro Alpha.37 或更新版本。

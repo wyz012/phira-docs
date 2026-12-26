@@ -14,6 +14,35 @@ if (Options.Effects) { Log.Info("已开启特效"); }
 
 在「玩家设置预览」里关掉开关，运行草稿，这条日志就不会出现。重新打开，再运行一次，就能看到日志。预览值只用来试谱，导出仍保留作者写的默认值。脚本中只能读取 `Options.Effects`。
 
+## 开局询问玩家
+
+想让玩家每次进谱都选一次难度？在「谱面选项」中新建或编辑选项，勾选「开局询问」，点「写入源码」。手写时在 `#options` 后加 `ask`。下面第三项没有标记，只能在常规选项里改。
+
+```pcs
+#options ask bool Hard false "困难模式"
+#options ask int[1,5] Level 2 "等级" Options.Hard
+#options bool Extra false "静默选项"
+
+plugin Demo {
+    override OnChartStart {
+#if Options.Hard
+        int level = Options.Level;
+        Log.Info("hard {level}");
+#else
+        Log.Info("normal");
+#endif
+    }
+}
+```
+
+把 `Demo` 设为启动实例，点「运行草稿」。保持默认值会输出 `normal`。再运行一次，勾上困难模式，等级就可以调整了。选 4 并确认，输出变成 `hard 4`。取消会丢弃这次试填的值。
+
+玩家开启 PCS 后，游戏先收集标有 `ask` 的选择，再用确认的值处理 `#if` 和条件权限。选择不会代替授权。
+
+在 Phira-Pro 里，用翻页按钮查看下一项。点「开始」才会记住本次选择，局内重开沿用这些值。点左上角「普通游玩」，本局会跳过 PCS 和后续权限询问，保留之前确认过的设置。未标记 `ask` 的选项仍然可以在暂停菜单里为下一局调整。
+
+旧版编辑器和游戏无法识别 `ask`，请使用 Pezeditor Alpha.68 和 Phira-Pro Alpha.37 或更新版本。
+
 ## 让几个设置一起生效
 
 当玩家不想看特效时，「数量」和「倍率」也可以变灰。用 `#group bool` 把三个设置放到一个开关下面，替换前面的单行声明。
