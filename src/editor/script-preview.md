@@ -51,7 +51,9 @@ Windows Alpha.38 起，在[PCS 编辑窗口](../pcs/block-project.md)的右上�
 
 从 `2026.12.12-alpha.29` 起，只改普通 PCS 时可以沿用已解析的音符和时间轴。即使文件名相同，改了音符或 BPM 也会重新解析。
 
-预览先检查代码，批准「运行代码」后才会编译 Rust 回调。只改普通 PCS 初值或在 Rust 回调前加注释，通常能沿用上次的编译结果。改了回调里的计算就需要重编。行列始终按当前稿显示。Android Alpha.19 支持普通 PCS，无法执行这些[内联 Rust 回调](../pcs/reference.md#内联-rust-回调)。
+预览先检查代码，批准「运行代码」后才会编译 Rust 回调。只改普通 PCS 初值或在 Rust 回调前加注释，通常能沿用上次的编译结果。改了回调里的计算就需要重编。行列始终按当前稿显示。
+
+给手机写谱时，在脚本预览顶部打开「Android Rust」，再点「运行草稿」。这个开关让 [Code.Execute](../pcs/reference.md#用-codeexecute-运行-rust) 使用 Phira-Pro Android Alpha.42 的离线编译器。切换时会停止旧预览，已撤销的权限不会恢复。手机不支持 Windows 的[内联 Rust 回调](../pcs/reference.md#内联-rust-回调)。
 
 预览中断后，重新点「运行草稿」即可。如果编辑器和预览程序一起异常退出，下次使用预览时会尝试回收已停止的预览留下的临时文件。还在运行的预览、归属不明的文件和已保存的草稿都会保留。使用 Element 或 Block 的谱包也请在[游戏里试玩](playtest.md)。
 

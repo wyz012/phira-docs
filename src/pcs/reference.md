@@ -281,12 +281,45 @@ println!("answer {}", n);
 ### 运行条件
 
 - 文件头声明 `Permission.ExecuteCode`，玩家或预览者还需要批准。撤权后不能继续执行。
-- Rust 代码运行在 WebAssembly 沙箱里。可以定义局部函数和结构体、使用集合与循环。沙箱只向宿主输出日志，不能直接访问本机文件、网络或进程，也不能加载 Cargo 依赖。
-- 首次编译会核对随包工具链。校验失败时请修复安装。尽量在开场准备代码，避免每帧拼出不同的程序。判定回调 `OnJudge` 中不能调用这个方法。
+- Windows 默认编译为 WebAssembly。Android 在设备上编译为受限字节码。两种方式都不向这段代码开放文件、网络、进程或 Cargo 依赖。
+- Windows 默认模式首次编译会核对随包工具链。校验失败时请修复安装。尽量在开场准备代码，避免每帧拼出不同的程序。判定回调 `OnJudge` 中不能调用这个方法。
 - 每段源码最多 16 KiB、512 个词法单元，分组最多嵌套 24 层。每局的每个脚本宿主最多尝试编译 4 次、调用 512 次。同一份代码重复调用可以复用编译结果，两次新编译至少间隔 100 毫秒。
-- 每次运行使用新的 Wasm 实例，线性内存上限 4 MiB，执行预算为 500,000 fuel。单次最多输出 32 行，每行不超过 2 KiB，合计不超过 8 KiB。需要保留的状态请放在 PCS 里。
-- Android 版未附带 Rust 编译器。需要跨端执行的逻辑请用普通 PCS。
+- Windows 默认模式每次运行使用新的 Wasm 实例，线性内存上限 4 MiB，执行预算为 500,000 fuel。单次最多输出 32 行，每行不超过 2 KiB，合计不超过 8 KiB。需要保留的状态请放在 PCS 里。
 - 旧谱的 `Code.Execute("plugin Module …")` 仍要求直接写入 PCS 模块字面量。它和 [Rust 回调里的 pcs_code](#在-rust-回调中调用-pcs) 都不能运行动态拼接的 PCS 模块。
+
+### 在 Android 上编译运行
+
+从 Phira-Pro Android Alpha.42 起，手机可以离线编译 `Code.Execute` 收到的 Rust 字符串。无需安装工具链或开启 root。先在 Pezeditor Alpha.74 的「脚本预览」中打开「Android Rust」，再点「运行草稿」。切换编译器会停止当前预览，不会更改导出的谱面，也不会把 Windows 上的整局预览切换成 Android。
+
+下面的插件让玩家选择计算到哪个数。PCS 把选择结果拼进 Rust 源码，然后手机端编译器才收到这段程序。
+
+```pcs
+#request Permission.ExecuteCode
+#options ask bool Extra false "计算到 7"
+plugin Demo {
+    override OnChartStart {
+        int n = 5;
+        if (Options.Extra) { n = 7; }
+        string code = "fn square(i:i32) -> i32 {{ i*i }} let n = {n}; ";
+        code += "let mut v = Vec::new(); for i in 1..=n {{ v.push(square(i)); }} ";
+        code += "let s:i32 = v.iter().sum(); ";
+        Code.Execute(code + "println!(\"mobile-{{}}={{}}\", n, s);");
+    }
+}
+```
+
+保持默认值，输出 `mobile-5=55`。开启「计算到 7」，输出 `mobile-7=140`。`println!` 写入脚本日志，游玩画面不会自动弹出这些文字。
+
+手机编译器只支持部分 Rust 语法。下面列出适合跨端使用的写法。
+
+| 要做什么 | 可以从这些写法开始 |
+| --- | --- |
+| 表示数据 | `i32`、`f64`、`bool`、字符串、简单结构体 |
+| 控制流程 | `if`、`while`、`for i in 1..=n`、`break`、`continue` |
+| 组织和汇总数据 | 局部函数、`Vec::new()`、`push`、下标、整数向量的 `iter().sum()` |
+| 组合和输出文字 | `String::from`、`push_str`、`format!`、`println!` |
+
+每次调用都有独立的指令预算和 4 MiB 分配预算。向量最多容纳 4,096 项，函数调用最多嵌套 24 层。导出前用「Android Rust」检查每一条会拼出不同源码的分支。手机不支持的语法会在调用处报告错误。玩家可以停用本局 PCS 后继续普通游玩。
 
 ## 内联 Rust 回调
 
