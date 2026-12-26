@@ -219,7 +219,7 @@ namespace Game {
 
 把 `Game.Demo` 设为启动实例，会看到 `Expert 7`。从外部访问时写完整名称，例如 `Game.Demo.Mode.Expert` 和 `new Game.Demo.Box()`。声明可以放在使用位置后面。把类写进另一个类型不会自动创建实例。
 
-在普通命名空间、类、接口、`plugin`、`note`、`line`、`noise`、`block` 或 UI 控件体里都能定义类和枚举。嵌套类型可以省略修饰符或写 `public`。类中的字段和方法仍按各自的访问修饰符检查。
+在普通命名空间、类、接口、`plugin`、`note`、`line`、`noise`、`block` 或 UI 控件体里都能定义类和枚举。嵌套类型省略访问修饰符时仍然公开。普通类里的字段和方法省略访问修饰符时默认为私有。
 
 只在某个回调用到的枚举还可以放在方法内。下面的 `Side` 只在当前代码块中有效。
 
@@ -235,3 +235,48 @@ Log.Info("{side}");
 ```
 
 把这段放进 `OnChartStart`，先输出 `Below`，再输出 `Right`。在需要时按 Ctrl + 空格查看当前可用的成员。嵌套类型和局部枚举需要 Pezeditor Alpha.68 和 Phira-Pro Alpha.37 或更新版本。
+
+
+## 给嵌套类型设置访问范围 {#access}
+
+菜单基类里有两个枚举。`Rank` 记录难度，子菜单也要用。`Secret` 只在基类里用。把下面的代码粘贴到空白脚本里，给 `Demo` 添加一个启动实例。
+
+```pcs
+class Parent {
+    protected enum Rank { Low, High }
+    protected class Data { public int Number => 5; }
+    private enum Secret { Hidden }
+}
+
+class Child : Parent {
+    public int Read() {
+        Rank r = Rank.High;
+        Data d = new Data();
+        Log.Info("{r}");
+        return d.Number;
+    }
+}
+
+plugin Demo {
+    override OnChartStart {
+        Child item = new Child();
+        int value = item.Read();
+        Log.Info("{value}");
+    }
+}
+```
+
+运行草稿，输出两行。
+
+```output
+High
+5
+```
+
+`Child` 继承了 `Parent`，所以 `Read` 能直接使用 `Rank` 和 `Data`。把基类里的 `protected enum Rank` 改成 `private enum Rank`，再试一次。现在 `Read` 不能使用这个枚举了，写成全名 `Parent.Rank` 也不能访问。
+
+`Demo` 没有继承 `Parent`。在它的开场回调里输入 `Parent.`，补全列表不会列出 `Secret`、`Rank` 和 `Data`。要把难度提供给所有插件，把 `Rank` 声明为 `public enum Rank`。
+
+`public int Number => 5;` 定义只读属性。它相当于 `public int Number { get { return 5; } }`。读取时写 `d.Number`，后面不用加括号。给它赋值会报错。
+
+嵌套类型的 `private`、`protected` 和表达式体只读属性需要 Pezeditor Alpha.69 与 Phira-Pro Alpha.38 或更新版本。完整规则见[访问修饰符](syntax.md#access)。

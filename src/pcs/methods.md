@@ -49,6 +49,20 @@ plugin Lesson {
 int Add(int x, int by = 1) => x + by;
 ```
 
+## 按参数名传值 {#named}
+
+前面的 `Add(3, by = 4)` 也可以用 C# 的冒号写法。把下面三行放在 `OnChartStart` 的花括号里。
+
+```pcs
+int first = Add(3, by: 4);
+int second = Add(by: 5, x: 3);
+Log.Info("{first} {second}");
+```
+
+输出为 `7 8`。第一行按位置传入 `x`，再按名称传入 `by`。第二行的两个参数都写了名称，所以交换顺序也能找到对应的参数。
+
+构造函数同样支持具名实参。例如构造函数是 `public Box(int x)`，可以写 `new Box(x: 3)`。声明默认值时仍用等号，如 `int by = 1`。冒号写法从 Pezeditor Alpha.69 和 Phira-Pro Alpha.38 开始支持。
+
 ## 哪些参数可以省略
 
 - 先写必填项，再写带默认值的项。默认值用类型合适的常量，例如 `1`、`false`、`"准备"`。要读当前时间或取谱面对象，就在方法里面读。

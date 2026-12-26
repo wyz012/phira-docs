@@ -1,196 +1,52 @@
-/* Layout follows mdBook's resizable chapter list and built-in theme switch. */
-:root {
-    --guide-muted: color-mix(in srgb, var(--fg) 72%, var(--bg));
-    --guide-edge: color-mix(in srgb, var(--fg) 15%, var(--bg));
-    --guide-panel: color-mix(in srgb, var(--links) 6%, var(--bg));
-    --guide-row: color-mix(in srgb, var(--fg) 3%, var(--bg));
-    --content-max-width: 86rem;
-    font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-}
-:root.light {
-    --fg: #20312d;
-    --links: #08745c;
-    --sidebar-bg: #f4f7f6;
-    --sidebar-fg: #364d47;
-    --sidebar-active: #07664f;
-    --icons: #49635b;
-    --icons-hover: #05654c;
-    --quote-bg: #f1f7f4;
-    --quote-border: #46977d;
-    --table-header-bg: #edf5f1;
-    --table-border-color: #dce6e2;
-    --table-alternate-bg: #f8faf9;
-}
-:root:is(.navy, .coal, .ayu) {
-    --links: #78d9bd;
-    --sidebar-active: #86dfc6;
-    --icons: #acb9c8;
-    --icons-hover: #dafff2;
-}
-.guide-top, .guide-brand, .right-buttons, .guide-trail,
-.guide-pagination, .guide-pagination a { display: flex; align-items: center; }
-.guide-brand {
-    position: sticky;
-    top: -10px;
-    z-index: 1;
-    margin: -10px -10px 10px;
-    height: var(--menu-bar-height);
-    padding-inline: 20px;
-    border-bottom: 1px solid var(--guide-edge);
-    background: var(--sidebar-bg);
-    color: var(--sidebar-active);
-    font-size: 2.1rem;
-    font-weight: 750;
-    letter-spacing: -.04em;
-    text-decoration: none;
-}
-.guide-brand span {
-    color: var(--sidebar-fg);
-    margin-left: .55em;
-    font-size: 1.45rem;
-    font-weight: 500;
-}
-.sidebar { border-inline-end: 1px solid var(--guide-edge); }
-.sidebar .chapter { margin: 0; padding-bottom: 50px; }
-.sidebar .guide-chapters .on-this-page { display: none; }
-.sidebar .chapter li.chapter-item { margin-block-start: 1px; }
-.sidebar .chapter-link-wrapper { align-items: center; }
-.sidebar .chapter-link-wrapper a[href] { padding: .5em .7em; flex: 1; border-radius: 4px; }
-.sidebar .chapter a strong { display: none; }
-.sidebar .chapter > li > span a { font-weight: 650; font-size: 1.5rem; }
-.sidebar .chapter ol { padding-inline-start: .95em; }
-.sidebar .chapter a:hover { background: color-mix(in srgb, var(--sidebar-active) 9%, var(--sidebar-bg)); }
-.sidebar .chapter a.active { color: var(--sidebar-active); background: color-mix(in srgb, var(--sidebar-active) 13%, var(--sidebar-bg)); box-shadow: inset 3px 0 var(--sidebar-active); font-weight: 650; }
-.sidebar .chapter-fold-toggle { padding: .65em .7em; }
-#mdbook-menu-bar { position: sticky; top: 0 !important; border-bottom-color: var(--guide-edge); }
-#mdbook-menu-bar .right-buttons { margin-inline: 5px; }
-#mdbook-menu-bar .menu-title { display: none; }
-.guide-top {
-    flex: 1 1 0;
-    overflow-x: auto;
-    white-space: nowrap;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-}
-.guide-top a, .right-buttons .edition-link {
-    color: var(--guide-muted);
-    padding: 0 .9em;
-    font-size: 1.45rem;
+.right-buttons { display: flex; align-items: center; }
+.right-buttons :is(.edition-link, .syntax-link) {
+    padding: 0 .65em;
+    color: var(--fg);
+    font-size: 1.4rem;
     line-height: var(--menu-bar-height);
     white-space: nowrap;
-    text-decoration: none;
 }
-.guide-top a:hover, .right-buttons .edition-link:hover { color: var(--links); }
-.guide-top a[aria-current] {
-    color: var(--links);
-    box-shadow: inset 0 -3px;
-    font-weight: 650;
-}
-.content { max-width: var(--content-max-width); margin: auto; padding: 0 12px 60px; overflow: visible; }
-.guide-trail { gap: .4em; margin: 1.5em 0 0; flex-wrap: wrap; color: var(--guide-muted); font-size: 1.32rem; }
-.guide-trail a:last-child { color: var(--guide-muted); }
-.guide-trail a + a::before { content: "›"; margin-right: .55em; color: var(--guide-muted); }
-.guide-navigation .content .nav-wrapper, .guide-navigation .nav-wide-wrapper { display: none !important; }
-.guide-pagination {
-    justify-content: space-between;
-    gap: 1.4em;
-    margin-block: 1em;
-    padding-bottom: .85em;
-    border-bottom: 1px solid var(--guide-edge);
-    font-size: 1.4rem;
-}
-.guide-pagination a { gap: .6em; }
-.guide-pagination span { white-space: nowrap; font-size: .95em; color: var(--guide-muted); }
-.guide-pagination a.guide-next { margin-left: auto; text-align: right; flex-direction: row-reverse; }
-.guide-previous span::before { content: "← "; }
-.guide-next span::after { content: " →"; }
-main + .guide-pagination { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid var(--guide-edge); border-bottom: 0; }
-.guide-contents summary { color: var(--links); cursor: pointer; width: fit-content; font-size: 1.45rem; font-weight: 600; }
-.guide-contents nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(18em,100%),1fr)); gap: .65em 1em; margin: 1em 0; font-size: 1.45rem; }
-.guide-contents nav a { overflow-wrap: anywhere; }
-.content main { overflow-wrap: anywhere; width: 100%; min-width: 0; }
-.content main h1 { font-size: 3.05rem; margin: .72em 0 .55em; line-height: 1.35; }
-.content main h2 { margin: 1.6em 0 .6em; padding-top: .95em; border-top: 1px solid var(--guide-edge); font-size: 2.32rem; }
-.content main h3 { margin: 1.4em 0 .55em; font-size: 1.95rem; }
-.content main :is(p, li) { line-height: 1.85; }
+.right-buttons .syntax-link { color: var(--links); }
+.right-buttons a:hover { text-decoration: underline; }
+.content main { overflow-wrap: anywhere; }
+.content main :is(p, li) { line-height: 1.8; }
 .content main li + li { margin-top: .45em; }
-.content main table { width: 100%; }
-.content main :is(th, td) { line-height: 1.65; padding: .6em .85em; text-align: left; }
-.content main :not(pre) > code { white-space: normal; padding: .12em .28em; background: var(--guide-panel); border-radius: 3px; }
-.content main pre { overflow: auto; border-radius: 5px; border: 1px solid var(--guide-edge); background: var(--guide-row); }
-.content main pre code { display: block; line-height: 1.7; padding: 1.1em 1.35em; overflow: auto; }
-.light .content .language-pcs .hljs-keyword { color: #743c90; font-weight: 600; }
-.light .content .language-pcs .hljs-title { color: #145d91; }
-.light .content .language-pcs .hljs-number { color: #a03e1a; }
-.light .content .language-pcs .hljs-string { color: #046741; }
-.light .content .language-pcs .hljs-comment { color: #596d65; }
-.content main pre[data-syntax] { border-inline-start: 3px solid var(--links); }
+.content main :is(th, td) { line-height: 1.65; padding: .5em .75em; }
+.content main th { text-align: left; }
+.content main :not(pre) > code { white-space: normal; padding: .12em .25em; }
+.content main pre code { line-height: 1.65; padding: 1.05em; }
+.content main pre { overflow: auto; }
+.content main.guide h1 { margin-bottom: .65em; }
+.content main.guide h2 { margin-top: 1.8em; padding-top: .85em; border-top: 1px solid var(--table-border-color); }
+.guide-contents { margin: .8em 0 1.4em; }
+.guide-contents summary { color: var(--links); cursor: pointer; width: fit-content; font-size: .95em; }
+.guide-contents nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(18em,100%),1fr)); gap: .8em 1em; margin-top: .8em; }
+/* Keep mdBook's theme colours and controls. Put the code tools above the first line. */
 .content main pre[data-syntax]::before {
     content: attr(data-syntax);
     display: block;
-    font: 650 1.32rem/36px system-ui, sans-serif;
-    padding: 0 1.3em;
-    letter-spacing: .025em;
-    color: var(--links);
-    background: var(--guide-panel);
-    border-bottom: 1px solid var(--guide-edge);
+    color: var(--fg);
+    font: 1.3rem/36px system-ui, sans-serif;
+    padding-inline-start: .9em;
 }
-.content main pre[data-syntax] > .buttons { visibility: visible; opacity: 1; display: flex; align-items: center; }
-.content main pre[data-syntax] .buttons .clip-button::before { content: "复制"; font: 500 1.35rem/23px system-ui,sans-serif; color: var(--links); }
-.content main pre[data-syntax] .buttons .guide-wrap { font: 500 1.35rem/23px system-ui,sans-serif; color: var(--links); }
-.content main pre[data-syntax] .buttons button { transition: none; }
-.content main pre[data-syntax] .buttons .guide-wrap[aria-pressed="true"] { color: var(--bg); background: var(--links); border-color: var(--links); }
-.content main pre[data-syntax] .buttons button:hover { outline: 1px solid var(--links); }
+.content main pre[data-syntax] > .buttons {
+    visibility: visible; opacity: 1; display: flex; align-items: center;
+}
+.content main pre[data-syntax] .guide-wrap { font: 1.3rem/21px system-ui, sans-serif; color: var(--fg); }
+.content main pre[data-syntax] .guide-wrap[aria-pressed="true"] { color: var(--links); border-color: var(--links); }
+.content main pre[data-syntax] .clip-button .tooltiptext { bottom: auto; top: 2.3em; }
 .content main pre:has(.guide-wrap):not(.wrap-code) code { white-space: pre; }
 .content main pre.wrap-code code { white-space: pre-wrap; overflow-wrap: anywhere; }
-.content main pre[data-syntax] .buttons :is(.clip-button, .guide-wrap) { padding: 0 .65rem; display: flex; align-items: center; min-height: 27px; }
-.content main pre[data-syntax] .buttons .clip-button .tooltiptext { bottom: auto; top: 2.3em; }
-@media screen and (min-width: 1360px) {
-    .content:has(.guide-contents) {
-        display: grid;
-        column-gap: 4rem;
-        grid-template-columns: minmax(0,1fr) minmax(17rem,21rem);
-        max-width: calc(var(--content-max-width) + 25rem);
-    }
-    .content > * { grid-column: 1; }
-    .content > .guide-contents {
-        grid-column: 2;
-        grid-row: 1 / span 4;
-        align-self: start;
-        position: sticky;
-        top: calc(var(--menu-bar-height) + 2.6rem);
-        max-height: calc(100vh - var(--menu-bar-height) - 6rem);
-        overflow: auto;
-        border-left: 1px solid var(--guide-edge);
-        padding-left: 1.5em;
-        margin-top: 2.6rem;
-    }
-    .guide-contents nav { grid-template-columns: 1fr; }
-    .guide-contents nav a { color: var(--guide-muted); }
-    .guide-contents nav a[aria-current], .guide-contents nav a:hover { color: var(--links); font-weight: 600; }
-}
-@media screen and (max-width: 1110px) {
-    #mdbook-menu-bar .menu-title { display: block; font-size: 1.6rem; font-weight: 650; }
-    .guide-top { order: 3; flex-basis: 100%; background: var(--guide-panel); scrollbar-width: none; }
-    .guide-top a { line-height: 39px; padding-inline: .8em; }
-    :target { scroll-margin-top: calc(var(--menu-bar-height) + 50px); }
-}
-@media screen and (max-width: 760px) {
-    .guide-top { justify-content: space-evenly; }
-    .guide-top a { font-size: 1.32rem; padding-inline: .4em; }
-    .guide-top a[data-short] { font-size: 0; padding-inline: .52rem; }
-    .guide-top a[data-short]::after { content: attr(data-short); font-size: 1.32rem; }
-    .content { padding-inline: 2px; }
-    .content main pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.33rem; padding: .95em; }
-    .content main h1 { font-size: 1.6em; }
-    .content main h2 { font-size: 1.28em; }
-    .content main :is(th,td) { padding: .4em; min-width: 5em; }
+@media (max-width: 650px) {
+    .right-buttons { margin-inline: 4px; }
+    .right-buttons :is(.edition-link, .syntax-link) { padding-inline: .4em; }
+    #mdbook-menu-bar .menu-title { font-size: 1.6rem; }
+    .content main.guide pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.3rem; }
+    .content main h1 { font-size: 1.52em; }
+    .content main h2 { font-size: 1.26em; }
+    .content main :is(th,td) { padding: .4em; }
     .content main :is(ol, ul) { padding-inline-start: 1.55em; }
-    .table-wrapper { overflow: auto; }
-    .guide-pagination { gap: .7em; }
-    .guide-pagination a { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .guide-pagination a span { display: block; }
-    .guide-trail { display: none; }
-    .right-buttons .edition-link { padding-inline: .4em; }
+    .content main table { display: block; max-width: 100%; overflow-x: auto; }
+    .content main :is(td,th) { min-width: 5em; }
 }
-@media print { .guide-contents, .edition-link, .guide-top, .guide-pagination, .guide-trail, .guide-brand { display: none; } }
+@media print { .guide-contents, .edition-link, .syntax-link, .content main pre > .buttons { display: none !important; } }

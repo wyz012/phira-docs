@@ -27,7 +27,7 @@ plugin Lesson {
 
 `int goal = 4;` 声明了一个名叫 `goal` 的变量。`int` 表示整数，`4` 是初值。后面的代码可以用 `goal` 读取这个数。
 
-`var left = goal - placed;` 把差值存进 `left`。用 `var` 时，PCS 根据右边的计算结果推断类型。这里有一点容易忽略，`left` 只在执行这行代码时计算一次。之后再改 `placed`，要重新执行 `left = goal - placed;` 才能更新差值。
+`var left = goal - placed;` 把差值存进 `left`。用 `var` 时，PCS 根据右边的计算结果推断类型。`left` 记住的是声明当时两个数的差值。之后再改 `placed`，要重新执行 `left = goal - placed;` 才能更新差值。
 
 字符串中用 `{left}` 插入变量的值。写成 `"还差 left 个"` 就会原样输出字母 `left`。
 
@@ -74,7 +74,7 @@ plugin Lesson {
 
 ## PCS V4 语法与消歧
 
-写到一半拿不准某个符号的意思？查[四种问号怎么分](reference.md#四种问号怎么分)、[表达式先算哪一步](reference.md#哪一步先算)或[旧版原文](/old/pcs/language)。
+写到一半拿不准某个符号的意思？查 [PCS 语法规范](syntax.md)、[四种问号怎么分](reference.md#四种问号怎么分)、[表达式先算哪一步](reference.md#哪一步先算)或[旧版原文](/old/pcs/language)。
 
 ## 一键格式化和保存
 

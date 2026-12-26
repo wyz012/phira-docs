@@ -1,6 +1,6 @@
 # PCS V4 语法参考
 
-初次使用 PCS 可以先跑通[开场日志](index.md)。下面按写代码时常遇到的问题列出相关语法。
+第一次写 PCS，可以先试[开场日志](index.md)。要查一个声明能放在哪里、谁能访问它，见 [PCS 语法规范](syntax.md)。下面按问题查例子。
 
 | 我想知道 | 直接看 |
 | --- | --- |
@@ -71,7 +71,7 @@ plugin Counter {
 - **等宿主通知**，按[回调表](callbacks.md)写 `override`、返回类型、名称和形参。只有 `note` 可以覆写 `OnJudge`。需要把本次判定交给下一位处理者，写 `return base.OnJudge(ctx);`。
 - **等到某个时间**，像上面的 `Report` 一样写 `at beat(8)`，也能换成 `at sec(2)`。定时回调里还要等待时，可写 `at beat(8) override Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。[同一次通知里谁要等待](callbacks.md#同次派发和等待)
 
-普通方法默认仅供同一类型使用，也能显式写 `private`。跨类型调用要声明 `public`，调用方还得拿到有效的行为实例引用。
+插件的普通方法默认仅供本插件使用，也能显式写 `private`。要让其他插件调用它，声明为 `public`，调用方还得拿到有效的行为实例引用。类的成员可用 `protected` 让派生类访问。嵌套类和枚举的可见范围见[访问修饰符](syntax.md#access)。
 
 `override int Order = 10;` 设定同一事件下该类型的默认执行顺序，实例可以单独设置。文件的 `#load_order` 只影响[加载顺序](preprocessing.md)。两颗音符同时匹配一次触摸时，看 `note` 里的 `override float JudgePriority = -0.5f;`，详见[判定优先级和并列规则](judgement.md#设置音符的判定优先级)。
 
@@ -89,13 +89,14 @@ int Add(int x, int by = 1) {
 | --- | --- | --- |
 | `Add(3)` | 4 | 省略了 `by`，用默认值 1 |
 | `Add(3, 2)` | 5 | 第二个位置填入 2 |
-| `Add(3, by = 4)` | 7 | 按名字指定 `by` |
+| `Add(3, by: 4)` | 7 | 按名字指定 `by` |
+| `Add(3, by = 4)` | 7 | 旧稿的等号写法仍可用 |
 | `Add(3, 0)` | 3 | 明确传入了 0 |
 | `Add(3, 2, by = 4)` | 报错 | 同一参数传了两次 |
 
 声明时先写必填参数，再写可选参数。默认值要能在运行前算出，例如数字、精确分数、常量算术、单个字符串、布尔值、合法的枚举值、`beat(8)` 或 `second(2.5)`。可空类型允许把 `null` 设为默认值。不能读本局的字段、调用自己的方法或执行宿主操作。回调和补丁保留固定签名。
 
-调用时先按位置传值，再用 `参数名 = 值` 指定其余项，可以跳过中间的可选参数。只有省略才使用默认值。类型允许时，`false`、`""`、`null` 也都算明确传入。
+声明默认值用等号，如 `int by = 1`。调用时先按位置传值，再用 `参数名: 值` 指定其余项，可以跳过中间的可选参数。构造函数也能这样调用，如 `new Box(x: 3)`。Pezeditor Alpha.69 和 Phira-Pro Alpha.38 起支持[按参数名传值时写冒号](methods.md#named)，也保留了原来的 `参数名 = 值`。只有省略才使用默认值。类型允许时，`false`、`""`、`null` 也都算明确传入。
 
 在积木里，自定义方法参数旁的「默认值」留空表示必填。调用积木选「省略 · 用默认值」会保留省略。这个写法从 Windows Alpha.36 和 Android Alpha.18 起可用。宿主另有约定，例如 `n.ResetJudgement()` 会保留原时刻，显式给新时刻则会重新安排音符，详见[改判与撤销](judgement.md#改判与撤销)。
 
@@ -235,7 +236,7 @@ if (notes.Length > 0 && notes[0].Above) {
 
 选择器的键可以加双引号，如 `{"named value": x, "in": y}`。以选择器开头的独立表达式语句加一层括号，写成 `({Name: x});`，避免被读成语句块。
 
-`F(target, order = 2)` 先写位置参数，再写具名参数。数组元素、调用参数、方法形参和带括号的匿名形参末尾都可以留一个逗号。`F<Note>(n)` 表示带类型参数的调用。`(await F()).Name` 先等结果，再取成员。
+`F(target, order: 2)` 先写位置参数，再写具名参数。也可以沿用 `F(target, order = 2)`。数组元素、调用参数、方法形参和带括号的匿名形参末尾都可以留一个逗号。`F<Note>(n)` 表示带类型参数的调用。`(await F()).Name` 先等结果，再取成员。
 
 `n => n.Time` 只接一个参数，`(Note n, int i) => i` 接两个。需要多条语句时可写 `(n, i,) => { return i; }`。要立即调用整个匿名函数，写 `(n => n)(1)`。只有接收方支持时才用 `async` 匿名函数。
 
@@ -255,7 +256,7 @@ if (notes.Length > 0 && notes[0].Above) {
 
 如果只需要等待、开场提示、定时或响应按钮，普通 PCS 就能完成。下例面向 **Windows Pezeditor 脚本预览**。Android 端请使用普通 PCS。有关放置代码的位置和各端区别，见[语言索引](../languages.md)。
 
-1. 把 `#request Permission.ExecuteCode` 写在文件头，放在所有类型之前。条件编译指令也放在文件头。
+1. 把 `#request Permission.ExecuteCode` 放在文件头，写在所有类型之前。如果要按条件申请权限，用文件头的 `#if` 和 `#endif` 包住这条请求。
 2. 使用固定名称 `plugin WasmProbe`。要从 Rust 调用 PCS，在「实例和输入」中保留一个启用的 `WasmProbe` 独立实例。
 3. 运行草稿，审核并批准「运行代码」。下面这份脚本每拍输出「节拍 {已到}」。这里用的是 Rust 原始字符串，花括号属于文字。
 
@@ -312,7 +313,7 @@ plugin WasmProbe {
 
 - **需要等待。** 把 `await Time.Sleep(...)` 或 `await BroadcastAndWait(...)` 放在允许等待的普通 PCS 回调或 `async Task` 方法里。同步 Rust 回调可以用 `pcs_call("Broadcast", …)` 发送消息，接收者稍后执行。见[广播的派发顺序](host.md#实例间广播)。
 - **需要当前判定。** 只有音符的 [OnJudge](judgement.md) 能拿到本次 `JudgeContext`。上下文里的 `Resolve`、`ResolveNow`、`Consume`、[ConsumeSlide](judgement.md#只消耗滑动)、`ConsumeHold`、`Dispose` 和 `Reject` 都要依赖这次判定。上表调用的 `ResolveNow` 属于音符对象本身。
-- **缺少授权或资源。** 读写文件和解析 JSON 要 `Permission.File`，创建、删除控件或设置图片要 `Permission.UI`，切换自动演奏要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)要 `Permission.ReflectCode`。Rust 不能直接调用 `Input.CreateTouch` 和触点控制方法。普通编辑器预览无法加载外部 Element 和 Block 资源。
+- **缺少授权或资源。** 读写文件和解析 JSON 要 `Permission.File`，创建、删除控件或设置图片要 `Permission.UI`，切换自动演奏要 `Permission.Autoplay`。[反射操作](reflection.md#traverse-操作)要 `Permission.ReflectCode`。Rust 不能直接调用 `Input.CreateTouch` 和触点控制方法。需要播放导入的子谱时，使用[普通 PCS 的 Block 调用](layers.md)。
 
 ## 按任务找语法
 

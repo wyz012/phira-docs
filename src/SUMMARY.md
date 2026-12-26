@@ -1,6 +1,8 @@
 # 总览
 
 - [从这里开始](./README.md)
+- [语法规范](syntax.md)
+  - [PCS 语法规范](pcs/syntax.md)
 - [按语言查教程](languages.md)
   - [文档规范](standards.md)
 

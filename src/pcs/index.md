@@ -1,5 +1,7 @@
 # 第一个 PCS 回调
 
+[语法规范](../syntax.md) · [PCS 语法规范](syntax.md) · [回调表](callbacks.md) · [方法和属性](members.md)
+
 PCS 用来控制谱面里的事件和交互。例如，脚本启动时可以写一条日志，某个拍点可以改变音符宽度，点按钮时可以暂停谱面。
 
 下面用 Windows Pezeditor 自带的脚本预览写一条日志，无需启动游戏或申请权限。请用[练习项目](../editor/workflow.md)的空白脚本，以免覆盖作品里的代码。使用积木时见[积木入门](block-project.md)。
