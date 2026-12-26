@@ -9,7 +9,7 @@
 | 数音符、接收按键、控制按钮 | [PCS](pcs/index.md) | Pezeditor 的「PCS 源码」 | 脚本预览的「输出」和预览画面 |
 | 编排活动页面的文字、图像和按钮 | [Phira UML](uml/index.html) | 活动的 UML 文件 | 启用活动调试的 Phira 客户端 |
 | 给整幅画面叠色、变形或加噪点 | [GLSL 片元着色器](chart-standard/extra/effect/custom-shader.md) | 谱包里的着色器文件，在 `extra.json` 中引用 | 使用该特效的谱面画面 |
-| 在运行时拼接 Rust 语句并执行 | [Code.Execute](pcs/reference.md#用-codeexecute-运行-rust) | Windows 或 Android 的 PCS 插件 | 在「脚本预览」打开「Android Rust」，检查手机端输出 |
+| 在运行时拼接 Rust 语句并执行 | [Code.Execute](pcs/reference.md#用-codeexecute-运行-rust) | Windows 或 Android 的 PCS 插件 | 用 rustc 编译为 WebAssembly，参见[手机示例](pcs/reference.md#在-android-上编译运行) |
 | 用 Rust 编写整个回调 | [内联 Rust](pcs/reference.md#内联-rust-回调) | Windows 版 Pezeditor 的 `WasmProbe` 插件 | 批准运行代码后看脚本预览的「输出」 |
 
 ## PCS 学习顺序

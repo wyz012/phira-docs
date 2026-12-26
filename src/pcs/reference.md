@@ -281,17 +281,23 @@ println!("answer {}", n);
 ### 运行条件
 
 - 文件头声明 `Permission.ExecuteCode`，玩家或预览者还需要批准。撤权后不能继续执行。
-- Windows 默认编译为 WebAssembly。Android 在设备上编译为受限字节码。两种方式都不向这段代码开放文件、网络、进程或 Cargo 依赖。
-- Windows 默认模式首次编译会核对随包工具链。校验失败时请修复安装。尽量在开场准备代码，避免每帧拼出不同的程序。判定回调 `OnJudge` 中不能调用这个方法。
+- 手机和桌面端都用本机的 rustc 把 Rust 函数体编译为 WebAssembly。代码在独立的 Wasm 实例中运行，不接受宿主函数导入。
+- Windows 首次编译会核对随包工具链。校验失败时请修复安装。尽量在开场准备代码，避免每帧拼出不同的程序。判定回调 `OnJudge` 中不能调用这个方法。
 - 每段源码最多 16 KiB、512 个词法单元，分组最多嵌套 24 层。每局的每个脚本宿主最多尝试编译 4 次、调用 512 次。同一份代码重复调用可以复用编译结果，两次新编译至少间隔 100 毫秒。
-- Windows 默认模式每次运行使用新的 Wasm 实例，线性内存上限 4 MiB，执行预算为 500,000 fuel。单次最多输出 32 行，每行不超过 2 KiB，合计不超过 8 KiB。需要保留的状态请放在 PCS 里。
+- 每次运行使用新的 Wasm 实例，线性内存上限 4 MiB，执行预算为 500,000 fuel。单次最多输出 32 行，每行不超过 2 KiB，合计不超过 8 KiB。需要保留的状态请放在 PCS 里。
 - 旧谱的 `Code.Execute("plugin Module …")` 仍要求直接写入 PCS 模块字面量。它和 [Rust 回调里的 pcs_code](#在-rust-回调中调用-pcs) 都不能运行动态拼接的 PCS 模块。
 
 ### 在 Android 上编译运行
 
-从 Phira-Pro Android Alpha.42 起，手机可以离线编译 `Code.Execute` 收到的 Rust 字符串。无需安装工具链或开启 root。先在 Pezeditor Alpha.74 的「脚本预览」中打开「Android Rust」，再点「运行草稿」。切换编译器会停止当前预览，不会更改导出的谱面，也不会把 Windows 上的整局预览切换成 Android。
+Phira-Pro Android Alpha.43 在手机上离线运行 rustc。安装 arm64 版即可，无需 root，也不用单独安装 Rust。旧版 Alpha.42 使用简化的编译器，运行下面的例子前请先升级。
 
-下面的插件让玩家选择计算到哪个数。PCS 把选择结果拼进 Rust 源码，然后手机端编译器才收到这段程序。
+打开含脚本的谱面，选择「开启 PCS」，设置选项，再确认「运行代码」权限。只想检查代码时，可在 Pezeditor Alpha.75 的「脚本预览」里打开「Android Rust」，点击「运行草稿」。预览使用 Windows 版 rustc，按手机端的接口限制执行。切换时会停止当前预览，导出的谱面不变。
+
+如果拒绝了权限，脚本又调用了 `Code.Execute`，游戏会提示调用失败。选择「保留 PCS 脚本」会保留本局脚本开关，不会补授权限或重试这次调用。选择「禁用 PCS 并继续游玩」会关闭本局脚本。想让下面的例子在拒绝时安静地跳过，可以在调用前写 `if (!Granted(Permission.ExecuteCode)) { return; }`。
+
+#### 计算平方和
+
+想让同一段 Rust 程序随玩家的选项改变，可以在开场时读取选项，把数字写进字符串，再调用一次 `Code.Execute`。
 
 ```pcs
 #request Permission.ExecuteCode
@@ -300,26 +306,28 @@ plugin Demo {
     override OnChartStart {
         int n = 5;
         if (Options.Extra) { n = 7; }
-        string code = "fn square(i:i32) -> i32 {{ i*i }} let n = {n}; ";
-        code += "let mut v = Vec::new(); for i in 1..=n {{ v.push(square(i)); }} ";
-        code += "let s:i32 = v.iter().sum(); ";
-        Code.Execute(code + "println!(\"mobile-{{}}={{}}\", n, s);");
+        string code = "trait Square {{ fn square(&self) -> i32; }} ";
+        code += "struct Num(i32); impl Square for Num {{ fn square(&self) -> i32 {{ self.0*self.0 }} }} ";
+        code += "fn total<T: Square>(a: &[T]) -> i32 {{ a.iter().map(|x| x.square()).sum() }} ";
+        code += "let n = {n}; let v: Vec<_> = (1..=n).map(Num).collect(); ";
+        Code.Execute(code + "println!(\"rustc-{{}}={{}}\", n, total(&v));");
     }
 }
 ```
 
-保持默认值，输出 `mobile-5=55`。开启「计算到 7」，输出 `mobile-7=140`。`println!` 写入脚本日志，游玩画面不会自动弹出这些文字。
+保持默认选项时，日志输出 `rustc-5=55`。打开「计算到 7」后，日志输出 `rustc-7=140`。
 
-手机编译器只支持部分 Rust 语法。下面列出适合跨端使用的写法。
+- **PCS 负责拼接。** `{n}` 在编译前变成整数。双写的花括号会还原为 Rust 需要的单个花括号。
+- **Rust 负责计算。** `Square` 定义求平方的方法，泛型函数 `total` 接受实现了它的类型。闭包逐项求平方，最后用 `sum()` 求和。
+- **到脚本日志看结果。** `println!` 不会自动修改分数或在画面上弹窗。
 
-| 要做什么 | 可以从这些写法开始 |
-| --- | --- |
-| 表示数据 | `i32`、`f64`、`bool`、字符串、简单结构体 |
-| 控制流程 | `if`、`while`、`for i in 1..=n`、`break`、`continue` |
-| 组织和汇总数据 | 局部函数、`Vec::new()`、`push`、下标、整数向量的 `iter().sum()` |
-| 组合和输出文字 | `String::from`、`push_str`、`format!`、`println!` |
+#### 哪些代码能运行
 
-每次调用都有独立的指令预算和 4 MiB 分配预算。向量最多容纳 4,096 项，函数调用最多嵌套 24 层。导出前用「Android Rust」检查每一条会拼出不同源码的分支。手机不支持的语法会在调用处报告错误。玩家可以停用本局 PCS 后继续普通游玩。
+按 Rust 2021 的函数体语法编写。例如，可以定义局部类型、trait、泛型函数和内联模块，使用闭包、模式匹配、迭代器、标准集合、派生属性和声明宏。变量移动后再使用，仍会收到 Rust 编译错误。先定位到 PCS 的调用行，再检查拼接出的源码。
+
+编译目标是 `wasm32-unknown-unknown`。这里只接收单个函数体，不加载 Cargo 工程、第三方包、外部模块文件、过程宏插件或原生库。沙箱禁止 `unsafe`、外部链接、编译期读取文件或环境，以及文件、联网、进程和线程等系统操作。部分涉及这些能力的名称也受保留字检查。内联 Rust 回调仍只用于桌面。
+
+编译和链接共用 8 秒、512 MiB 的预算。源码里的 `(`、`[` 和 `{` 合计最多出现 128 次，字符串里的也会计入。编译出的 Wasm 文件不能超过 256 KiB。超出限制或隔离环境不可用时，本次调用失败。建议先在开场验证分支，再导出到目标手机上试跑。
 
 ## 内联 Rust 回调
 
