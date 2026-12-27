@@ -116,6 +116,32 @@ plugin Test {
 
 方法重载让你用同一个名字接收不同参数。只改返回值或参数名不能区分重载。如果想让同一段逻辑处理不同类型，用泛型方法。例如 `T Pick<T>(T x) { return x; }`，调用 `Pick(4)` 会推断出 `T` 是 `int`，也可以写明 `Pick<int>(4)`。方法体内也可以使用这个类型。例如 `T Copy<T>(T x) { T tmp = Pick<T>(x); return tmp; }`，调用 `Copy("hi")` 时，`tmp` 是字符串。
 
+### 同名方法选中了哪一个 {#choose-overload}
+
+把下面的例子单独放进源码页，将 `Lesson` 加入启动实例，点「运行草稿」。在 Windows Alpha.85 和 Phira-Pro Alpha.44，输出依次为 `2` 和 `7`。
+
+```pcs
+enum Mode { A = 0, B = 3 }
+plugin Lesson {
+    int Pick(Mode mode) { return 3; }
+    int Pick(double x) { return 2; }
+    int Pair<T>(T? a, T b, int k = 7) { return k; }
+    override OnChartStart {
+        int first = Pick(1);
+        int second = Pair(b = 2, a = null);
+        Log.Info("{first}");
+        Log.Info("{second}");
+    }
+}
+```
+
+- `Pick(1)` 传入整数。这里两个候选分别接收枚举和小数，PCS 优先把整数扩展为 `double`。想传枚举时写 `Pick(Mode.B)`。如果另有 `Pick(int x)`，整数会直接匹配它。
+- `Pair(b = 2, a = null)` 用 `b` 推出 `T` 是 `int`。`a` 允许为空，省略的 `k` 取默认值 `7`。调换两个具名实参的先后，选择结果相同。写成 `Pair(null, null)` 就缺少推断依据。即便显式写了 `Pair<int>`，第二个参数也必须是整数。
+
+有时两个重载同样合适。例如 `Mix(Note a)` 和 `Mix(Touch a)` 都能接收 `null`。编辑器会列出两条签名，点「定位」会选中 `Mix`。可以给这两个操作分别取名，或传入类型明确的音符或触点。调整声明顺序无法消除歧义。
+
+![第 4 行的 Mix(null) 被选中，下方列出接收 Note 和 Touch 的两条签名](../editor/images/pcs-overload-conflict.png)
+
 ## 给属性写自己的读写规则
 
 想把负数自动改成零，可以把检查写在 `set` 里。`value` 代表刚传进来的新值。`get` 决定读取时返回什么。下面的 `Double` 只有 `get`，它直接从当前分数算出两倍，无需再存一份。

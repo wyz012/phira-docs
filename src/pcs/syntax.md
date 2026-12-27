@@ -248,7 +248,7 @@ plugin Lesson {
 
 ### 选择方法的写法
 
-- **重载**　同名普通方法可以有不同的参数类型。只改返回类型不构成重载。`T Echo<T>(T x) { return x; }` 定义泛型方法，调用时可写 `Echo<int>(3)`。
+- **重载**　同名普通方法可以有不同的参数类型。只改返回类型不构成重载。`T Echo<T>(T x) { return x; }` 定义泛型方法，调用时可写 `Echo<int>(3)`。匹配程度相同时，先选非泛型方法，再选需要补入默认值更少的版本。仍然相同就会报歧义。[用一份脚本看重载选择和空值推断](objects.md#choose-overload)。
 - **回调**　按[回调表](callbacks.md)写 `override`。可以省略不用的事件形参。例如 `override void OnChartStart(RunEvent e) { … }` 可简写为 `override OnChartStart { … }`。
 - **等待**　支持等待的回调可以写 `override Task`，在方法体里用 `await`。`override async Task` 还会让同一次派发中的后续接收者等待。同步判定决策不能等待。
 - **标注**　`[Priority(-0.5)]` 调整同组回调次序，数值小的先执行。`[Global]` 让支持穿透的单个回调在子谱运行时继续接收事件。见[父谱与子谱](layers.md#只让一个回调穿透子谱)。
