@@ -142,6 +142,37 @@ plugin Lesson {
 
 ![第 4 行的 Mix(null) 被选中，下方列出接收 Note 和 Touch 的两条签名](../editor/images/pcs-overload-conflict.png)
 
+### 空数组会传给哪个方法 {#typed-empty-array}
+
+在 Windows Alpha.87 和 Phira-Pro Alpha.45 中，可以用数组声明的元素类型来区分同名方法。把下面的示例单独放到源码页，将 `Lesson` 加入启动实例，点「运行草稿」。第一行输出应为 `数字 文字 1`。
+
+```pcs
+enum Mode { Idle = 0, Up = 3 }
+
+plugin Lesson {
+    int calls = 0;
+    int[] Read() { calls++; int[] items = []; return items; }
+    string Kind(int[] items) { return "数字"; }
+    string Kind(string[] items) { return "文字"; }
+    string Kind(object item) { return "其他"; }
+
+    override Task OnChartStart {
+        var empty = Read();
+        Dictionary<string, Mode> actions = new();
+        actions.Add("上移", 3);
+        var names = actions.Keys;
+        actions.Clear();
+        string a = Kind(empty);
+        string b = Kind(names);
+        Log.Info("{a} {b} {calls}");
+    }
+}
+```
+
+- `Read()` 返回空的 `int[]`。用 `var` 接住后，`Kind(empty)` 依然选中接收整数数组的版本。它比接收 `object` 的版本更精确。
+- `actions.Keys` 取出当时的字符串键。清空字典后，`names` 仍保留「上移」，`Kind(names)` 会选中 `string[]`。[遍历字典时修改内容](dictionary.md#遍历时修改)
+- 把 `var empty = Read();` 这一行删掉，再把 `Kind(empty)` 改为 `Kind(Read())`。重新运行时最后一个数字仍是 `1`。挑选重载不会多执行一次 `Read()`。
+
 ## 给属性写自己的读写规则
 
 想把负数自动改成零，可以把检查写在 `set` 里。`value` 代表刚传进来的新值。`get` 决定读取时返回什么。下面的 `Double` 只有 `get`，它直接从当前分数算出两倍，无需再存一份。

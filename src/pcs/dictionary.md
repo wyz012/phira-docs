@@ -89,6 +89,8 @@ foreach (var item in hits) {
 
 `hits.Keys` 和 `hits.Values` 分别取出同一顺序的键数组和值数组。之后清空字典，已经取出的数组仍在。相比之下，`var other = hits;` 让两个变量指向同一本字典，`other.Clear();` 也会清空 `hits`。
 
+如果 `hits` 的类型是 `Dictionary<string, int>`，那么 `hits.Keys` 是 `string[]`，`hits.Values` 是 `int[]`。这两份快照只能读。要给「红」加一分，在字典里写 `hits["红"] = hits["红"] + 1;`。如果把快照传给[同名方法](objects.md#typed-empty-array)，空字典也保留键和值的类型。
+
 ## 嵌套字典和补全
 
 键可以用 `string`、`int` 或 `bool`。字符串区分大小写，数字 `7` 和字符串 `"7"` 不能混用。值可以继续放字典。先给外层的键创建内层字典，再写第二层。把下面这段放进 `OnChartStart`，读到的 `title` 是“已点亮”。

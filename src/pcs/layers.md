@@ -34,6 +34,18 @@ plugin Menu {
 
 练习段想提前回去，调用 `Main.QuitBlock()`。根层没有可返回的父谱，直接调用会报错。可以用 `Environment.IsBlock` 判断当前是否在子谱中。退出整局用 `Main.Exit()`。
 
+### 分清当前谱、模板和草稿 {#which-block}
+
+在源码页把光标放到变量名后的点号处，按 Ctrl+空格。先看对象从哪里来，再选要做的操作。
+
+| 取得对象的写法 | 可以做什么 |
+| --- | --- |
+| `Main.GetBlock("<Main>")` | 用 `GetNotes()`、`GetLines()` 查看当前谱。可以修改可写的音符属性，例如 `Width`。取回的数组本身只读。 |
+| `Main.GetElement("Verse").GetBlock("<Main>")` | 查看导入的模板。可以读音符的 `SourceIndex` 和 `Time`，不能在模板记录上改宽度或改判。 |
+| `Main.CopyChart()` | 得到独立草稿。可用 `AddLine()`、`AddNoiseArea()` [继续组装](construction.md#在空谱里组装下一段)。需要遍历原谱时，在复制前从当前谱读取。 |
+
+`var copy = verse;` 只给同一对象换了一个名字。若 `verse` 是模板，`copy` 也只能读模板记录。
+
 ## 回到哪一秒
 
 子谱自然结束时，没打中的音符按 Miss 计。用 `Main.QuitBlock()` 提前返回时只保留已经结算的成绩。

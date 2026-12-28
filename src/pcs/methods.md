@@ -63,6 +63,8 @@ Log.Info("{first} {second}");
 
 构造函数同样支持具名实参。例如构造函数是 `public Box(int x)`，可以写 `new Box(x: 3)`。声明默认值时仍用等号，如 `int by = 1`。冒号写法从 Pezeditor Alpha.69 和 Phira-Pro Alpha.38 开始支持。
 
+**参数名和参数值要分开检查。** 例如 `Add(3, step = 4)` 中，`step` 拼错了，编辑器会选中这个名字。写成 `Add(3, by = false)` 时，参数名已经对了，应该改的是 `false`。多行调用也能从「问题」点「定位」，[直接跳到要改的值](../editor/script-preview.md#nested-value)。
+
 ## 哪些参数可以省略
 
 - 先写必填项，再写带默认值的项。默认值用类型合适的常量，例如 `1`、`false`、`"准备"`。要读当前时间或取谱面对象，就在方法里面读。
