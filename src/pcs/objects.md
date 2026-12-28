@@ -144,6 +144,8 @@ plugin Lesson {
 
 ### 空数组会传给哪个方法 {#typed-empty-array}
 
+下例使用字典，适用于桌面脚本预览和 Phira-Pro。想在浏览器里验证空数组，请看[在网页统计主谱音符数](../editor/web.md#count-notes)。
+
 在 Windows Alpha.87 和 Phira-Pro Alpha.45 中，可以用数组声明的元素类型来区分同名方法。把下面的示例单独放到源码页，将 `Lesson` 加入启动实例，点「运行草稿」。第一行输出应为 `数字 文字 1`。
 
 ```pcs

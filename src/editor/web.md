@@ -162,3 +162,27 @@
 - **不支持**。网页跳过内联 Rust 和着色器调用。后续语句和其他回调仍可继续，但依赖返回值的语句可能得不到结果。若配置或语法结构有误，整份脚本也可能无法载入。
 
 导出时会保留谱包里的脚本源码、积木、配置和 `extra.json`。复杂对象绑定、完整类型检查、父子判定线和额外特效仍需在目标版本复核。另见[桌面脚本预览与权限](script-preview.md)和[在 Phira-Pro 试玩](playtest.md)。
+
+### 在网页统计主谱音符数 {#count-notes}
+
+在电脑上新建一个空谱，打开「工具箱 → 编辑模式 → PCS 编辑 → 源码」。粘贴下面这段，点「运行草稿」。确认日志显示 `音符数 0` 后，点「停止」，再点「保存」回到制谱区。选 Tap，在网格空白处点一下。回到「PCS 编辑 → 源码」，再点「运行草稿」。这次日志应显示 `音符数 1`。
+
+```pcs
+plugin Lesson {
+    int CountNotes(Note[] notes) { return notes.Length; }
+    int CountNotes(object other) { return -1; }
+
+    override Task OnChartStart {
+        var chart = Main.GetBlock("<Main>");
+        var notes = chart.GetNotes();
+        int total = CountNotes(notes);
+        Log.Info("音符数 {total}");
+    }
+}
+```
+
+刚打开空谱时，`notes` 已经是 `Note[]`，所以 `CountNotes(notes)` 返回数组长度 `0`。如果误选了接收 `object` 的版本，结果就会是 `-1`。想看实际游玩时的输出，可导出谱包，在[试玩站](https://preview.pezeditor.de/)打开后点「PCS」。手机端仍然只编辑积木，已有的手写源码会随谱保留。
+
+- **读主谱**。`chart.GetNotes()`、`chart.GetLines()`、`chart.GetNoises()` 分别取得音符、判定线和噪域的只读集合。要统计已判音符，去试玩页打开谱面。运行草稿时没有判定池。
+- **读数组**。网页支持一维常量数组、下标、`Length`、`Count` 和 `foreach`。需要写入数组、使用多维数组或读取[外部模板](../pcs/layers.md#which-block)时，请在桌面版验证。
+- **看跳过原因**。如果出现「网页范围」，先核对行列和方法名。遇到不支持的数组操作，相关回调会停止，其他独立回调仍可执行。网页会保留原脚本，供桌面继续编辑。
