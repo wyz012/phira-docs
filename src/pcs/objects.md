@@ -338,4 +338,4 @@ High
 
 `public int Number => 5;` 定义只读属性。它相当于 `public int Number { get { return 5; } }`。读取时写 `d.Number`，后面不用加括号。给它赋值会报错。
 
-嵌套类型的 `private`、`protected` 和表达式体只读属性需要 Pezeditor Alpha.69 与 Phira-Pro Alpha.38 或更新版本。完整规则见[访问修饰符](syntax.md#access)。
+嵌套类型的 `private`、`protected` 和表达式体只读属性需要 Pezeditor Alpha.69 与 Phira-Pro Alpha.38 或更新版本。完整规则见[访问修饰符](/pcs-spec/declarations.html#access)。

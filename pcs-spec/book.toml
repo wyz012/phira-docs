@@ -1,0 +1,10 @@
+[book]
+title = "PCS 语法规范"
+language = "zh-CN"
+src = "src"
+
+[output.html]
+additional-css = ["spec.css"]
+additional-js = ["../search-zh.js", "spec.js"]
+[output.html.print]
+enable = false

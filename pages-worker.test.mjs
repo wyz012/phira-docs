@@ -15,6 +15,13 @@ globalThis.fetch=async(url,opts)=>{
   if(url.endsWith('exchange'))assert.equal(challenge,createHash('sha256').update(b.verifier).digest('hex'))
   return Response.json({session:'5'.repeat(64),scope,expires_in:120})
 }
+for(const path of ['/pcs/syntax','/pcs/syntax.html','/pcs-spec']){
+    const response=await get(path+'?from=legacy')
+    assert.equal(response.status,308)
+    assert.equal(response.headers.get('location'),root+'/pcs-spec/?from=legacy')
+}
+assert.equal(await (await get('/pcs-spec/declarations')).text(),'fallback')
+assert.equal((await get('/pcs-spec/',{},'POST')).status,405)
 const begin=await get('/_session/begin?to=https://invalid.example/')
 const auth=new URL(begin.headers.get('location'))
 challenge=auth.searchParams.get('challenge')

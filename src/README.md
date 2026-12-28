@@ -1,6 +1,6 @@
 # Pezeditor 与 Phira 文档
 
-[编辑器入门](editor/workflow.md) · [PCS 教程](pcs/index.md) · **[语法规范](syntax.md)** · [语言索引](languages.md) · [谱面格式](chart-standard/chart-format/index.md)
+[编辑器入门](editor/workflow.md) · [PCS 教程](pcs/index.md) · **[PCS 语法规范](/pcs-spec/)** · [语言索引](languages.md) · [谱面格式](chart-standard/chart-format/index.md)
 
 [Pezeditor 使用指南](editor/workflow.md)从导入 Phigros 教程曲《Introduction》开始，一步步放好四种音符，再导出 `.pez` 试玩。
 
@@ -14,7 +14,7 @@
 | 对齐音乐，查为什么越播越偏 | [调 BPM 和音乐偏移](editor/projects.md#从自己的音乐开始) |
 | 改一颗音符，或者让一条线动起来 | [音符和事件网格](editor/charting.md) · [让判定线运动](editor/charting.md#让判定线运动) |
 | 用浏览器改谱或试玩 | [网页操作图解](editor/web.md) · [在线编辑](https://edit.pezeditor.de/) · [公开试玩](https://preview.pezeditor.de/) |
-| 找一个脚本例子，查一个函数怎么用 | [按用途找例子](pcs/tasks.md) · [PCS 语法规范](pcs/syntax.md) · [语法速查](pcs/reference.md) · [方法和属性](pcs/members.md) |
+| 找一个脚本例子，查一个函数怎么用 | [按用途找例子](pcs/tasks.md) · [PCS 语法规范](/pcs-spec/) · [语法速查](pcs/reference.md) · [方法和属性](pcs/members.md) |
 | 脚本没反应，想看哪里出错 | [按现象排查](pcs/debug.md) · [运行草稿和权限](editor/script-preview.md) |
 
 [下载桌面版](https://download.pezeditor.de/)。在线编辑须登录并已获授权，试玩仍可直接进入。用手机时请横屏。

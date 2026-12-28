@@ -2,26 +2,18 @@
 
 一段谱计划放 4 颗音符，已经放了 1 颗。用 `goal` 记目标数量，`placed` 记已放数量，两者相减就是还差的数量。这里先手动填写两个数。
 
-在[练习谱的源码窗口](index.md#写一条开场日志)替换原来的 `Lesson`。
+点「编译运行」，结果会出现在代码下方。可以直接改代码，按 Ctrl + Enter 再运行。点「重置」恢复原例。
 
-```pcs
-plugin Lesson {
-    override void OnChartStart(RunEvent e) {
-        int goal = 4;
-        int placed = 1;
-        var left = goal - placed;
-        Log.Info("还差 {left} 个");
-    }
-}
+```pcs-run
+int goal = 4;
+int placed = 1;
+var left = goal - placed;
+Log.Info("还差 {left} 个");
 ```
 
-点「运行草稿」，查看「输出」。
+第一次运行会输出 `还差 3 个`。把 `placed = 1` 改为 `placed = 3`，重新运行，结果变成 `还差 1 个`。
 
-```output
-还差 3 个
-```
-
-把 `placed = 1` 改为 `placed = 3`，重新运行，结果变成 `还差 1 个`。
+网页练习在本机使用 Web PCS 解析器和执行器，每次从头开始。这里只支持基础语句，类型检查和诊断范围有限。含回调、谱面对象或权限的完整脚本请在[练习谱](index.md#写一条开场日志)中运行。把上面的片段放进方法体即可复用。
 
 ## 怎么读一行代码
 
@@ -32,6 +24,14 @@ plugin Lesson {
 字符串中用 `{left}` 插入变量的值。写成 `"还差 left 个"` 就会原样输出字母 `left`。
 
 ## 常用类型 {#要存的东西是哪一种}
+
+`bool` 只记录真或假。把下面的 `hits` 从 3 改为 4，看看输出从哪一次开始变成 `true`。
+
+```pcs-run
+int hits = 3;
+bool ready = hits >= 4;
+Log.Info(ready);
+```
 
 | 要记住什么 | 写法 | 常见用途 |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ plugin Lesson {
 
 ## PCS V4 语法与消歧
 
-写到一半拿不准某个符号的意思？查 [PCS 语法规范](syntax.md)、[四种问号怎么分](reference.md#四种问号怎么分)、[表达式先算哪一步](reference.md#哪一步先算)或[旧版原文](/old/pcs/language)。
+写到一半拿不准某个符号的意思？查 [PCS 语法规范](/pcs-spec/)、[四种问号怎么分](reference.md#四种问号怎么分)、[表达式先算哪一步](reference.md#哪一步先算)或[旧版原文](/old/pcs/language)。
 
 ## 一键格式化和保存
 

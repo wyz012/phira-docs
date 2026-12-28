@@ -1,0 +1,8 @@
+.content main { overflow-wrap: anywhere; }
+.content main :is(p, li, td, th) { line-height: 1.8; }
+.content main :is(td, th) { padding: .55em .8em; text-align: left; vertical-align: top; }
+.content main table { width: 100%; }
+.content main pre code { line-height: 1.65; padding: 1em; white-space: pre-wrap; }
+.content main :not(pre) > code { white-space: normal; }
+.right-buttons a { display: inline-block; font-size: 1.4rem; line-height: var(--menu-bar-height); color: var(--links); padding-inline: .7em; }
+.content main h2 { margin-top: 2em; border-top: 1px solid var(--table-border-color); padding-top: .8em; }

@@ -1,6 +1,6 @@
-# 语法规范
+# 语言语法速查
 
-写谱面脚本，直接看 **[PCS 语法规范](pcs/syntax.md)**。想让菜单在开场时显示，查[控件声明](pcs/syntax.md#ui)。想让一个枚举只在当前类里使用，查[访问修饰符](pcs/syntax.md#access)。
+写谱面脚本，直接看 **[PCS 语法规范](/pcs-spec/)**。想让菜单在开场时显示，查[控件声明](/pcs-spec/bindings.html#ui)。想让一个枚举只在当前类里使用，查[访问修饰符](/pcs-spec/declarations.html#access)。
 
 | 正在编辑的内容 | 语法 | 运行入口 |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ plugin Lesson {
 
 `plugin` 后面是插件名，`OnChartStart` 是开场回调。字符串里的 `{count}` 会换成变量值。改成 `{{count}}` 就会原样输出 `{count}`。
 
-[文件头与声明](pcs/syntax.md#file) · [类和枚举](pcs/syntax.md#types) · [表达式](pcs/syntax.md#expressions) · [语句](pcs/syntax.md#statements) · [方法和回调](pcs/syntax.md#methods) · [常见问题](pcs/reference.md)
+[文件头与声明](/pcs-spec/loading.html#file) · [类和枚举](/pcs-spec/declarations.html#types) · [表达式](/pcs-spec/expressions.html#expressions) · [语句](/pcs-spec/statements.html#statements) · [方法和回调](/pcs-spec/methods.html#methods) · [常见问题](pcs/reference.md)
 
 ## Phira UML 活动页面 {#uml}
 

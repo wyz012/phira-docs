@@ -1,8 +1,58 @@
 # 判断和循环 {#判断和循环数一数谱面上的音符}
 
-[四音练习谱](../editor/workflow.md)的 4 颗音符都放在第 0 条判定线上。下面先读出这条线的音符数量，再取第一颗的编号。
+下面四个练习可以直接改代码，点「编译运行」查看结果。每段代码独立运行，不需要加载谱面。
+
+## 用 if 选择一条消息
+
+先运行一次，再把 `count` 改成 0。每次只有一个分支输出文字。
+
+```pcs-run
+int count = 4;
+if (count == 0) {
+    Log.Info("空线");
+} else {
+    Log.Info("共 {count} 个音符");
+}
+```
+
+## 用 for 累加
+
+`i` 从 1 走到 4，`total` 依次变成 1、3、6、10。把日志移到花括号内，可以看到每一轮的结果。
+
+```pcs-run
+int total = 0;
+for (int i = 1; i <= 4; i++) {
+    total += i;
+}
+Log.Info(total);
+```
+
+## 用 while 倒数
+
+先输出剩余次数，再减 1。把初值改成 0 时，循环体一次也不会执行。
+
+```pcs-run
+int left = 3;
+while (left > 0) {
+    Log.Info(left);
+    left--;
+}
+```
+
+## 用 foreach 逐个读取
+
+数组有三个元素，输出就有三行。给数组末尾加一个 `8`，再运行一次。
+
+```pcs-run
+int[] marks = [2, 4, 6];
+foreach (var n in marks) {
+    Log.Info("第 {n} 拍");
+}
+```
 
 ## 空线也能安全读取
+
+接下来的例子需要加载[四音练习谱](../editor/workflow.md)。它的 4 颗音符都放在第 0 条判定线上。下面先读出这条线的音符数量，再取第一颗的编号。
 
 ```pcs
 plugin Lesson {

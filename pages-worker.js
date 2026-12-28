@@ -106,6 +106,14 @@ async function live(r,u,ctx){
 export default {
     async fetch(r,env,ctx) {
         const u=new URL(r.url)
+        if (/^\/pcs\/syntax(?:\.html|\/)?$/.test(u.pathname))
+            return Response.redirect(u.origin+'/pcs-spec/'+u.search,308)
+        // The specification has an independent build, navigation and search index.
+        if(u.pathname==='/pcs-spec'||u.pathname.startsWith('/pcs-spec/')){
+            if(!['GET','HEAD'].includes(r.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
+            if(u.pathname==='/pcs-spec')return Response.redirect(u.origin+'/pcs-spec/'+u.search,308)
+            return env.ASSETS.fetch(r)
+        }
         // Keep the frozen edition out of the online authoring and live revision paths.
         if(u.pathname==='/old'||u.pathname.startsWith('/old/')){
             if(!['GET','HEAD'].includes(r.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})

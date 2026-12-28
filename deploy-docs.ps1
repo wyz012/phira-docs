@@ -5,6 +5,12 @@ Set-Location $PSScriptRoot
 if($LASTEXITCODE){throw 'mdBook failed'}
 python -X utf8 build-archive.py
 if($LASTEXITCODE){throw 'Archive build failed'}
+& ../PhiEditor/project/logs/pcs-unsafe-20261212/doc-tools/mdbook.exe build pcs-spec -d "$PSScriptRoot/book/pcs-spec"
+if($LASTEXITCODE){throw 'PCS spec build failed'}
+node playground/build.mjs
+if($LASTEXITCODE){throw 'PCS examples build failed'}
+node --test playground/worker.test.mjs
+if($LASTEXITCODE){throw 'PCS examples tests failed'}
 node pages-worker.test.mjs
 if($LASTEXITCODE){throw 'Gateway tests failed'}
 Copy-Item -LiteralPath pages-worker.js -Destination book/_worker.js -Force

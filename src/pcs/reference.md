@@ -1,6 +1,6 @@
 # PCS V4 语法参考
 
-第一次写 PCS，可以先试[开场日志](index.md)。要查一个声明能放在哪里、谁能访问它，见 [PCS 语法规范](syntax.md)。下面按问题查例子。
+第一次写 PCS，可以先试[开场日志](index.md)。要查一个声明能放在哪里、谁能访问它，见 [PCS 语法规范](/pcs-spec/)。下面按问题查例子。
 
 | 我想知道 | 直接看 |
 | --- | --- |
@@ -72,7 +72,7 @@ plugin Counter {
 - **等宿主通知**，按[回调表](callbacks.md)写 `override`、返回类型、名称和形参。只有 `note` 可以覆写 `OnJudge`。需要把本次判定交给下一位处理者，写 `return base.OnJudge(ctx);`。
 - **等到某个时间**，像上面的 `Report` 一样写 `at beat(8)`，也能换成 `at sec(2)`。定时回调里还要等待时，可写 `at beat(8) override Task Tick(TimerEvent e) { await Time.Sleep(0.25); }`。[同一次通知里谁要等待](callbacks.md#同次派发和等待)
 
-插件的普通方法默认仅供本插件使用，也能显式写 `private`。要让其他插件调用它，声明为 `public`，调用方还得拿到有效的行为实例引用。类的成员可用 `protected` 让派生类访问。嵌套类和枚举的可见范围见[访问修饰符](syntax.md#access)。
+插件的普通方法默认仅供本插件使用，也能显式写 `private`。要让其他插件调用它，声明为 `public`，调用方还得拿到有效的行为实例引用。类的成员可用 `protected` 让派生类访问。嵌套类和枚举的可见范围见[访问修饰符](/pcs-spec/declarations.html#access)。
 
 `override int Order = 10;` 设定同一事件下该类型的默认执行顺序，实例可以单独设置。文件的 `#load_order` 只影响[加载顺序](preprocessing.md)。两颗音符同时匹配一次触摸时，看 `note` 里的 `override float JudgePriority = -0.5f;`，详见[判定优先级和并列规则](judgement.md#设置音符的判定优先级)。
 

@@ -8,6 +8,44 @@
 }
 .right-buttons .syntax-link { color: var(--links); }
 .right-buttons a:hover { text-decoration: underline; }
+.pcs-play {
+    border: 1px solid var(--table-border-color);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-block: 1em;
+    background: var(--bg);
+}
+.pcs-toolbar { display: flex; gap: .4em; align-items: center; flex-wrap: wrap; padding: .55em .75em; font-size: 1.4rem; }
+.pcs-toolbar strong { margin-right: auto; }
+.pcs-play button {
+    border: 1px solid var(--table-border-color);
+    color: var(--fg);
+    background: var(--bg);
+    font: inherit;
+    padding: .4em .65em;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.pcs-play .pcs-run { background: var(--links); color: var(--bg); border-color: transparent; }
+.pcs-play button:disabled { opacity: .65; cursor: progress; }
+.pcs-play button:hover { text-decoration: underline; }
+.pcs-play textarea, .pcs-play output {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: .8em 1em;
+    font: 1.5rem/1.65 var(--mono-font, monospace);
+    color: var(--fg);
+    border: none;
+    border-top: 1px solid var(--table-border-color);
+}
+.pcs-play textarea { resize: vertical; min-height: 6em; tab-size: 4; background: var(--quote-bg); outline-offset: -2px; }
+.pcs-play output { max-height: 16em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pcs-play output[data-state]::before { font: bold 1.4rem system-ui; margin-right: 1em; }
+.pcs-play output[data-state=ok]::before { content: "输出"; color: var(--links); }
+.pcs-play output[data-state=error]::before { content: "错误"; }
+.pcs-play output[data-state=error] { border-left: 4px solid #cc683c; }
+@media print { .pcs-toolbar, .pcs-play output { display: none; } }
 .content main { overflow-wrap: anywhere; }
 .content main :is(p, li) { line-height: 1.8; }
 .content main li + li { margin-top: .45em; }
