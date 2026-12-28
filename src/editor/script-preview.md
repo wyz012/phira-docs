@@ -149,6 +149,30 @@ Windows 编辑器在播放和步进时会保留未变化的变量和判定记录
 
 通过本谱函数间接改判也会提示玩家。撤销「运行代码」后，Rust 调用停止，之前结算的判定保留。文件与 JSON 操作都要求谱面声明 `Permission.File`，并在使用时仍获批准。Android Alpha.15 只运行普通 PCS。
 
+### 输入成员名时看候选 {#member-prefix}
+
+在 Windows Alpha.88 或更新版本里，打开一份空白练习谱，点「PCS 源码」，把下面的示例放进空白源码页。
+
+```csharp
+class Boxed { public int Meter = 7; private int Missing = 1; }
+plugin Lesson {
+    override Task OnChartStart {
+        var target=Pick();
+        int n=target.Meter;
+        Log.Info(n==7 ? "meter:7" : "meter:bad");
+    }
+    Boxed Pick() { return new Boxed(); }
+}
+```
+
+1. 在第 5 行把 `target.Meter;` 改成 `target.M`，先别加分号。
+2. 按 `Ctrl+空格`。虽然 `Pick()` 定义在下面，编辑器仍能推断 `target` 是 `Boxed`，所以能找到公开字段 `Meter`。私有字段 `Missing` 在这个插件里不可见。
+3. 选中 `Meter`，按 `Enter` 或 `Tab`，然后自己补上 `;`。点「运行草稿」，在输出里核对 `meter:7`。
+
+[查看只输入一个字母时的补全列表](images/pcs-member-prefix.png)
+
+如果只写到 `target.` 就换行，编辑器可能把下一行的 `Log` 当成成员名。先检查上一行的句点，补齐成员和分号，保留下方的 `Log.Info(...)`。保存和运行仍会检查完整语句。
+
 ### 定位实参错误 {#call-location}
 
 比如 `Mode` 只定义了 `0` 和 `3`，却写成了 `Pick(mode = 2, count = 9)`。点「保存」，再点下方「问题」里的「定位」，编辑器会选中错误的 `2`。直接输入 `3` 再保存，`mode` 和 `count` 都不用重写。如果看到两条同名签名，先看[重载选择](../pcs/objects.md#choose-overload)。
