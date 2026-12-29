@@ -1,5 +1,7 @@
 # Pezeditor 与 Phira 文档
 
+[English · Start charting](editor/english.md) · [桌面版切换语言](editor/workflow.md#language)
+
 [编辑器入门](editor/workflow.md) · [PCS 教程](pcs/index.md) · **[PCS 语法规范](/pcs-spec/)** · [语言索引](languages.md) · [谱面格式](chart-standard/chart-format/index.md)
 
 [Pezeditor 使用指南](editor/workflow.md)从导入 Phigros 教程曲《Introduction》开始，一步步放好四种音符，再导出 `.pez` 试玩。

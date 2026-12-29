@@ -74,4 +74,27 @@ plugin Lesson {
 
 两种写法都能使用 `await`。等待期间音乐继续，其他预定时刻的定时器仍可派发。
 
+## 为什么等待语句会报错
+
+Pezeditor Alpha .90 和 Phira-Pro Alpha .47 会检查等待语句所在的函数。读到等待相关的错误时，先检查返回类型、`await` 和时长这三处。
+
+| 写法 | 原因 | 改法 |
+| --- | --- | --- |
+| `override void OnChartStart { await Time.Sleep(1); }` | `void` 表示这个回调同步结束 | 把这里的 `void` 改为 `Task` |
+| `Time.Sleep(1);` | 缺少 `await` | 在允许等待的回调中写 `await Time.Sleep(1);` |
+| `await Time.Sleep();` | 缺少等待时长 | 传入秒数，例如 `await Time.Sleep(0.25);` |
+
+判断回调能否等待时，先找到这条 `await` 所在的函数。下面的 `await` 在匿名函数 `fn` 内。外层回调只创建了 `fn`，没有调用它，所以开场时立即输出 `ready`。省略外层的 `void` 也不会把它推断成 `Task`。
+
+```pcs
+plugin Lesson {
+    override void OnChartStart {
+        var fn = async () => { await Time.Sleep(0.05); };
+        Log.Info("ready");
+    }
+}
+```
+
+反过来，即使外层写了 `Task`，内层匿名函数要等待也得写 `async`。`OnJudge` 等必须当场返回结果的回调不能等待，详见[回调签名](callbacks.md)。
+
 拍与秒的显式换算见 [`Time` 成员](members.md#time)，整拍和跳转通知分别见 [`OnBeat` 与 `OnChartSeek`](callbacks.md#整拍跳转与广播)。同刻分批和排序见[回调等待规则](callbacks.md#同次派发和等待)。

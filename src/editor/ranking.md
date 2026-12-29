@@ -4,6 +4,8 @@
 
 独立榜和 Phira 官方榜分开记录。**V4 脚本谱仍然不向官方榜提交成绩。**
 
+从 **Phira-Pro Alpha .47** 开始，可以[从游戏首页或参赛页面登录 Pezeditor 账户](sign-in.md)。登录后，每次参赛仍须确认上传本局回放。
+
 ## 从网页发起挑战
 
 1. 打开[独立榜](https://rank.pezeditor.de/)，选中一张谱，点「开始挑战」。页面会转到[网页版试玩](https://preview.pezeditor.de/)的标准节奏轨道。

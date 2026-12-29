@@ -1,6 +1,7 @@
 # 总览
 
 - [从这里开始](./README.md)
+- [English · Start charting](editor/english.md)
 - [语言语法速查](syntax.md)
 - [按语言查教程](languages.md)
   - [文档规范](standards.md)
@@ -13,6 +14,7 @@
   - [噪域、特效与视频](editor/effects.md)
   - [脚本预览与权限](editor/script-preview.md)
   - [网页制谱与试玩](editor/web.md)
+  - [在 Phira-Pro 登录 Pezeditor 账户](editor/sign-in.md)
   - [发布独立排行榜](editor/ranking.md)
   - [Phira-Pro 协作与试玩接口](editor/phira-link.md)
 

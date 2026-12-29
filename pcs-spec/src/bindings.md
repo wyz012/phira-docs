@@ -22,7 +22,15 @@
 
 定时声明须使用自定义方法名，不得占用已登记的回调名，不得标注 `[Priority(...)]`。通过 `Note.HookJudged` 订阅的方法须使用形如 `override void WhenJudged(JudgedEvent e)` 的显式签名。`WhenJudged` 为自定义标识符，声明本身不建立订阅。
 
-`await` 仅能用于支持等待的上下文。`Task` 的等待暂停当前任务。`async Task` 的等待还阻止同一次派发中的后续接收者继续执行，直至该任务结束。同步判定决策不得等待。
+### 8.1.1 等待与返回形式
+
+回调返回形式的推断不检查嵌套 lambda 的函数体。lambda 内的 `await` 和 `return` 仅属于该 lambda。注释和字符串文本中的同名字符序列不参与推断。
+
+显式声明返回 `void` 的函数体不得直接使用 `await`。同步判定决策不得等待。非 `async` 的 lambda 不得使用 `await`，即使外层回调返回 `Task`。
+
+`Time.Sleep` 要求一个时长实参，调用须使用 `await`。`Time.Sleep(1);` 与 `await Time.Sleep();` 均不合法。
+
+`Task` 的等待暂停当前任务。`async Task` 的等待还阻止同一次派发中的后续接收者继续执行，直至该任务结束。
 
 ## 8.2 跨层派发
 
