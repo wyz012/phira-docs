@@ -10,7 +10,7 @@ plugin Lesson {
 }
 ```
 
-[四音练习谱](../editor/examples/four-notes.pez)的速度是 120 BPM，每拍半秒，第 6 拍落在第 3 秒。`Enter` 是自定义的方法名，`TimerEvent e` 接收定时通知。
+[四音练习谱](../editor/examples/four-notes.pez)的速度是 120 BPM，每拍半秒，第 6 拍落在第 3 秒。`Enter` 是自定义的方法名，`TimerEvent e` 接收定时通知。定时器不能使用 `OnBeat` 等[已登记的回调名](callbacks.md#回调表)，也不能添加 `[Priority(...)]`。
 
 如果改成 `at second(6)`，日志要到第 6 秒才出现。`second(6)` 也可以写成 `sec(6)`。
 

@@ -21,6 +21,30 @@ plugin FirstRun {
 
 `BeforeChartSeek` 和 `BeforeChartExit` 返回 false 能拦下脚本请求。玩家的退出、重开和撤销授权始终可用。同步决定结算用 `BeforeChartFinish`。判定完成后用 `AfterJudge`，后续改判和撤销看 `OnJudgementChanged`，重打命中才再次收到判定通知。
 
+## 省略括号后，参数叫什么？
+
+以下简写从 Pezeditor Alpha.89 和 Phira-Pro Alpha.46 起使用一致的参数名和返回类型规则。
+
+开场时只输出一句话，可以把方法体写在箭头后。下面的 `Lesson` 输出 `ok`。把 `TapDemo` 绑定到音符后，它会把判定交给下一位处理者。
+
+```pcs
+plugin Lesson {
+    override OnChartStart => Log.Info("ok");
+}
+
+note TapDemo {
+    override OnJudge => base.OnJudge(ctx);
+}
+```
+
+`OnJudge` 只能写在 `note` 中。省略括号或写成 `OnJudge()` 时，用 `ctx` 读取判定上下文。写成 `override OnJudge(JudgeContext e) => base.OnJudge(e);` 时，方法体就用你写的 `e`。其他已登记的行为回调省略参数时用 `e`。
+
+想在判定完成后收到通知，可以直接用 `AfterJudge`。若只想订阅某个音符，在同一个插件实例里调用 `n.HookJudged("WhenJudged")`。输入 `override void WhenJ`，按 **Ctrl+空格** 后选中 `WhenJudged`，编辑器会补出 `override void WhenJudged(JudgedEvent e)`。这个名字可以换，订阅时的字符串要跟着改。只写方法不会收到通知。参见[按音符订阅](note-selection.md)。
+
+如果报错标在方法名上，先对照下面的表检查声明位置、参数和返回类型。`OnClosed(CloseEvent e)` 没有可绑定的事件。定时器要另起名字，不能借用 `OnChartStart` 等回调名。
+
+旧谱里如果还有 `void OnStart(RunEvent e)`，请把开局逻辑移到 `override void OnChartStart(RunEvent e)`。只去掉 `override` 仍会报错。自己调用的 `void OnStart(int value)` 可以保留。其他旧名称见[迁移对照表](legacy.md)。
+
 ## 回调表
 
 每个回调都写 `override`。下面列出可声明的签名，实际收到通知还要看宿主、绑定和授权。「全部」指 plugin、line、note、noise 和 block。参数不用时可省略。写等待时建议明写 `Task`。同一事件的处理顺序可用 `[Priority(-0.5)]` 提前，数值小的先执行，未写时为 0，同值按注册顺序。这与判定的 JudgePriority 分开。
@@ -97,6 +121,10 @@ plugin FirstRun {
 Windows Alpha.82 起，编辑器会根据光标所在的回调识别省略的参数。试着在 `override OnUpdate { }` 的花括号里输入 `e.Ti`，选中 `Time` 后可继续输入 `.Seconds` 读取谱面秒数。若写成 `override OnUpdate(FrameEvent tick)`，就用 `tick.Time.Seconds`。进入下一个方法后，`tick` 不再是可用参数。
 
 在 `note` 的 `override OnJudge` 里，省略参数时用 `ctx.Note` 取当前音符，用 `base.OnJudge(ctx)` 调用原判定。给声明加上 `[Global]` 时，候选只保留可以从子谱上送的回调。切换条件编译分支后，当前分支没有声明的回调会重新出现在列表中。
+
+跳到长文件的另一处时，编辑器先为可见行着色。停下输入和滚动后，编辑器才逐帧缓存附近行的颜色。切走窗口会暂停这项工作。
+
+查看噪域的源编号时，用 `NoiseArea` 对象的只读成员 `SourceIndex`。如果通过方法名绑定控件事件，`ClickEvent` 和 `ChangeEvent<string>` 处理方法写在 `plugin` 里。直接在控件内写的 `override OnClick` 仍然可用。
 
 想给手写脚本添一句暂停指令，可以直接用「积木」页的流程图。
 
