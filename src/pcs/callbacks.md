@@ -25,6 +25,8 @@ plugin FirstRun {
 
 以下简写从 Pezeditor Alpha.89 和 Phira-Pro Alpha.46 起使用一致的参数名和返回类型规则。
 
+使用浏览器制谱时，请看[网页端 Tab 补全和改判授权](../editor/web.md#callback-tab)及[旧回调迁移](../editor/web.md#migrate-callbacks)。
+
 开场时只输出一句话，可以把方法体写在箭头后。下面的 `Lesson` 输出 `ok`。把 `TapDemo` 绑定到音符后，它会把判定交给下一位处理者。
 
 ```pcs
